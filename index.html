@@ -2,791 +2,2347 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>نظام متابعة الحضور - كنيسة رئيس الملائكة الجليل ميخائيل بالأندلس - عزبة النخل الشرقية</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title id="page-title">متتبع حضور مدارس الأحد - أسرة الأنبا أبرام</title>
+  <meta name="theme-color" content="#1e3a8a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="متتبع حضور مدارس الأحد" />
+  <link id="dynamic-manifest" rel="manifest" />
+  <link id="dynamic-apple-icon" rel="apple-touch-icon" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            cairo: ['Cairo', 'sans-serif'],
+            inter: ['Inter', 'sans-serif']
+          },
+          colors: {
+            copticBlue: '#1e3a8a',
+            copticGold: '#d97706',
+            copticCream: '#fffbeb'
+          }
+        }
+      }
+    };
+  </script>
   <style>
-    :root {
-      --bg: #f4f6fa;
-      --card: #ffffff;
-      --ink: #162032;
-      --muted: #5c6b82;
-      --primary: #1d4ed8;
-      --primary-soft: #eff6ff;
-      --accent: #0f766e;
-      --accent-soft: #f0fdfa;
-      --warn: #b45309;
-      --warn-soft: #fffbeb;
-      --danger: #be123c;
-      --danger-soft: #fff1f2;
-      --border: #e2e8f0;
-      --radius: 16px;
-      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
     body {
-      font-family: 'Cairo', sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      line-height: 1.65;
-      padding: 20px 14px 48px;
+      font-family: 'Cairo', 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
-
-    .container {
-      max-width: 1120px;
-      margin: 0 auto;
+    html[dir="ltr"] body {
+      font-family: 'Inter', 'Cairo', sans-serif;
     }
-
-    header.church-header {
-      background: linear-gradient(135deg, #172554 0%, #1d4ed8 60%, #0f766e 100%);
-      color: #ffffff;
-      border-radius: 20px;
-      padding: 26px 24px;
-      box-shadow: var(--shadow);
-      margin-bottom: 20px;
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
     }
-
-    .header-top {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 14px;
-      margin-bottom: 14px;
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.45);
+      border-radius: 9999px;
     }
-
-    .church-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(255, 255, 255, 0.16);
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 700;
+    .glass-card {
+      backdrop-filter: blur(10px);
     }
-
-    .church-title {
-      font-size: clamp(1.35rem, 3vw, 2rem);
-      font-weight: 800;
-      margin-bottom: 6px;
-    }
-
-    .church-subtitle {
-      color: rgba(255, 255, 255, 0.9);
-      font-size: 0.98rem;
-    }
-
-    .controls-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-    }
-
-    button, select, input {
-      font-family: 'Cairo', sans-serif;
-      font-size: 0.92rem;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      padding: 9px 14px;
-      outline: none;
-      transition: all 0.2s ease;
-    }
-
-    button {
-      cursor: pointer;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-
-    .btn-primary:hover {
-      background: #1e40af;
-    }
-
-    .btn-light {
-      background: #fff;
-      color: var(--ink);
-    }
-
-    .btn-light:hover {
-      background: #f8fafc;
-    }
-
-    .btn-ghost-light {
-      background: rgba(255, 255, 255, 0.15);
-      color: #fff;
-      border-color: rgba(255, 255, 255, 0.3);
-    }
-
-    .btn-ghost-light:hover {
-      background: rgba(255, 255, 255, 0.25);
-    }
-
-    .btn-sm {
-      padding: 6px 11px;
-      font-size: 0.82rem;
-      border-radius: 8px;
-    }
-
-    .btn-present {
-      background: var(--accent-soft);
-      color: var(--accent);
-      border-color: #99f6e4;
-    }
-
-    .btn-present.active {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-    }
-
-    .btn-excuse {
-      background: var(--warn-soft);
-      color: var(--warn);
-      border-color: #fde68a;
-    }
-
-    .btn-excuse.active {
-      background: var(--warn);
-      color: #fff;
-      border-color: var(--warn);
-    }
-
-    .btn-absent {
-      background: var(--danger-soft);
-      color: var(--danger);
-      border-color: #fecdd3;
-    }
-
-    .btn-absent.active {
-      background: var(--danger);
-      color: #fff;
-      border-color: var(--danger);
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 16px;
-      margin-bottom: 20px;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
-      gap: 18px;
-      margin-bottom: 20px;
-    }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      box-shadow: var(--shadow);
-    }
-
-    .card-title {
-      font-size: 1.05rem;
-      font-weight: 800;
-      margin-bottom: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .kpi-value {
-      font-size: 2rem;
-      font-weight: 800;
-      line-height: 1.2;
-    }
-
-    .kpi-label {
-      color: var(--muted);
-      font-size: 0.88rem;
-      margin-top: 4px;
-    }
-
-    /* Circular Donut Gauges */
-    .visual-item {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      padding: 12px 0;
-      border-bottom: 1px solid #f1f5f9;
-    }
-
-    .visual-item:last-child {
-      border-bottom: none;
-      padding-bottom: 0;
-    }
-
-    .donut {
-      --pct: 0%;
-      --color: #1d4ed8;
-      width: 68px;
-      height: 68px;
-      border-radius: 50%;
-      background: conic-gradient(var(--color) var(--pct), #e2e8f0 0);
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-      position: relative;
-    }
-
-    .donut::after {
-      content: attr(data-label);
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      background: #fff;
-      display: grid;
-      place-items: center;
-      font-size: 0.78rem;
-      font-weight: 800;
-      color: var(--ink);
-    }
-
-    .visual-meta {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .visual-heading {
-      display: flex;
-      justify-content: space-between;
-      font-weight: 700;
-      font-size: 0.94rem;
-      margin-bottom: 6px;
-    }
-
-    /* Progress Bars */
-    .bar-track {
-      width: 100%;
-      height: 12px;
-      background: #e2e8f0;
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .bar-fill {
-      height: 100%;
-      width: 0%;
-      border-radius: 999px;
-      transition: width 0.35s ease;
-    }
-
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
-    .toolbar-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .add-form {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 10px;
-      margin-bottom: 18px;
-      padding: 14px;
-      background: #f8fafc;
-      border-radius: 14px;
-      border: 1px dashed #cbd5e1;
-    }
-
-    .table-wrap {
-      overflow-x: auto;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 640px;
-    }
-
-    th, td {
-      padding: 12px 10px;
-      text-align: right;
-      border-bottom: 1px solid var(--border);
-      font-size: 0.92rem;
-    }
-
-    th {
-      color: var(--muted);
-      font-weight: 800;
-      background: #f8fafc;
-    }
-
-    .status-pill {
-      display: inline-block;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 700;
-    }
-
-    .pill-present {
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-
-    .pill-excuse {
-      background: var(--warn-soft);
-      color: var(--warn);
-    }
-
-    .pill-absent {
-      background: var(--danger-soft);
-      color: var(--danger);
-    }
-
-    .actions-cell {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-    }
-
-    .btn-delete {
-      background: transparent;
-      color: var(--muted);
-      border-color: transparent;
-      padding: 6px 8px;
-    }
-
-    .btn-delete:hover {
-      color: var(--danger);
-      background: var(--danger-soft);
-    }
-
-    footer {
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.85rem;
-      margin-top: 24px;
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
     }
   </style>
 </head>
-<body>
-  <div class="container">
-    <header class="church-header">
-      <div class="header-top">
-        <span class="church-badge">✦ نظام متابعة الحضور والافتقاد</span>
-        <div class="controls-row">
-          <label for="meetingDate" style="font-size:0.88rem;font-weight:700;">تاريخ الاجتماع:</label>
-          <input type="date" id="meetingDate" style="color:#162032;background:#fff;" />
-          <button type="button" class="btn-ghost-light btn-sm" id="resetSampleBtn">استعادة البيانات الافتراضية</button>
-        </div>
-      </div>
-      <h1 class="church-title">كنيسة رئيس الملائكة الجليل ميخائيل بالأندلس - عزبة النخل الشرقية</h1>
-      <p class="church-subtitle">لوحة متابعة حضور المخدومين والخدام مع مؤشرات دائرية وأشرطة نسب فورية</p>
-    </header>
+<body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col selection:bg-amber-200 selection:text-slate-900">
 
-    <section class="grid-3">
-      <div class="card">
-        <div class="kpi-value" id="kpiTotal" style="color: var(--primary);">0</div>
-        <div class="kpi-label">إجمالي المسجلين</div>
-      </div>
-      <div class="card">
-        <div class="kpi-value" id="kpiPresentCount" style="color: var(--accent);">0</div>
-        <div class="kpi-label">إجمالي الحضور اليوم</div>
-      </div>
-      <div class="card">
-        <div class="kpi-value" id="kpiAttendanceRate" style="color: var(--ink);">0%</div>
-        <div class="kpi-label">النسبة العامة للحضور</div>
-      </div>
-    </section>
+  <!-- ==================== شاشة تسجيل الدخول الخارجية ==================== -->
+  <div id="login-screen" class="min-h-screen flex flex-col justify-between bg-gradient-to-br from-slate-900 via-blue-950 to-amber-950 text-white p-4 sm:p-6">
+    <div class="max-w-3xl w-full mx-auto my-auto space-y-5">
 
-    <section class="grid-2">
-      <!-- Circular Visual Breakdown -->
-      <div class="card">
-        <div class="card-title">
-          <span>النسب الدائرية للحالة</span>
-          <span style="font-size:0.8rem;color:var(--muted);font-weight:600;">مؤشر دائري</span>
-        </div>
-
-        <div class="visual-item">
-          <div class="donut" id="donutPresent" data-label="0%" style="--pct:0%;--color:#0f766e;"></div>
-          <div class="visual-meta">
-            <div class="visual-heading">
-              <span>حاضر</span>
-              <span id="labelPresentCount">0 فرد</span>
+      <!-- البطاقة العلوية الثابتة: أسرة الأنبا أبرام - ثانية ابتدائي + صورة الأنبا أبرام + كنيسة الملاك ميخائيل الجيزة -->
+      <div class="bg-white/10 glass-card border border-amber-300/30 rounded-3xl p-4 sm:p-6 shadow-2xl">
+        <div class="flex flex-col sm:flex-row items-center gap-4 sm:gap-5">
+          <div class="relative shrink-0">
+            <img id="outer-anba-abram-img" alt="الأنبا أبرام" class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl object-cover border-2 border-amber-300 shadow-lg bg-amber-950/60" />
+            <span class="absolute -bottom-2 inset-x-0 mx-auto w-fit bg-amber-400 text-slate-950 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full shadow">
+              الأنبا أبرام
+            </span>
+          </div>
+          <div class="flex-1 text-center sm:text-start space-y-1.5">
+            <div class="inline-flex items-center gap-2 bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs font-bold px-3 py-1 rounded-full">
+              <i class="fa-solid fa-cross"></i>
+              <span>نظام متابعة حضور مدارس الأحد</span>
             </div>
-            <div class="bar-track">
-              <div class="bar-fill" id="barPresent" style="background:#0f766e;"></div>
-            </div>
+            <h1 class="text-xl sm:text-2xl md:text-3xl font-extrabold text-white leading-snug">
+              أسرة الأنبا أبرام - ثانية ابتدائي
+            </h1>
+            <p class="text-xs sm:text-sm text-amber-100/90 leading-relaxed">
+              كنيسة رئيس الملائكة الجليل ميخائيل بالأندلس عزبة النخل الشرقية - الجيزة
+            </p>
           </div>
         </div>
 
-        <div class="visual-item">
-          <div class="donut" id="donutExcuse" data-label="0%" style="--pct:0%;--color:#b45309;"></div>
-          <div class="visual-meta">
-            <div class="visual-heading">
-              <span>بعذر</span>
-              <span id="labelExcuseCount">0 فرد</span>
-            </div>
-            <div class="bar-track">
-              <div class="bar-fill" id="barExcuse" style="background:#b45309;"></div>
-            </div>
+        <!-- شريط صورة الكنيسة بالعرض الكامل -->
+        <div class="mt-4 pt-4 border-t border-white/15 flex flex-col sm:flex-row items-center gap-3.5">
+          <img id="outer-church-img" alt="كنيسة رئيس الملائكة الجليل ميخائيل بالأندلس عزبة النخل الشرقية - الجيزة" class="w-full sm:w-44 h-24 rounded-xl object-cover border border-white/25 shadow shrink-0 bg-blue-950/60" />
+          <div class="flex-1 text-center sm:text-start">
+            <div class="text-xs font-bold text-amber-300">كنيسة رئيس الملائكة الجليل ميخائيل بالأندلس عزبة النخل الشرقية</div>
+            <div class="text-xs text-slate-200 mt-0.5">إيبارشية الجيزة - خدمة مدارس الأحد للتربية الكنسية (سبتمبر 2026 - سبتمبر 2027)</div>
+          </div>
+          <button type="button" onclick="toggleLanguage()" class="shrink-0 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-bold flex items-center gap-2 transition">
+            <i class="fa-solid fa-language text-amber-300"></i>
+            <span id="login-lang-label">English</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- بطاقة تسجيل الدخول: اسم الفصل + اسم المستخدم + الرقم السري -->
+      <div class="bg-white text-slate-900 rounded-3xl p-5 sm:p-7 shadow-2xl border border-slate-200">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 id="login-card-title" class="text-lg sm:text-xl font-extrabold text-slate-900">تسجيل الدخول إلى النظام</h2>
+            <p id="login-card-sub" class="text-xs text-slate-500 mt-0.5">اختر الفصل والاسم وأدخل الرقم السري (الافتراضي لأول مرة: 1234)</p>
+          </div>
+          <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-bold">
+            <button type="button" id="tab-login-btn" onclick="switchAuthTab('login')" class="px-3 py-1.5 rounded-lg bg-blue-900 text-white transition">
+              دخول
+            </button>
+            <button type="button" id="tab-setpass-btn" onclick="switchAuthTab('setpass')" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">
+              اختيار / تغيير الرقم السري
+            </button>
           </div>
         </div>
 
-        <div class="visual-item">
-          <div class="donut" id="donutAbsent" data-label="0%" style="--pct:0%;--color:#be123c;"></div>
-          <div class="visual-meta">
-            <div class="visual-heading">
-              <span>غائب</span>
-              <span id="labelAbsentCount">0 فرد</span>
-            </div>
-            <div class="bar-track">
-              <div class="bar-fill" id="barAbsent" style="background:#be123c;"></div>
+        <!-- تنبيه القفل الأمني -->
+        <div id="lockout-banner" class="hidden mb-4 p-3.5 rounded-2xl bg-red-50 border border-red-300 text-red-800 text-xs sm:text-sm font-bold flex items-center gap-2.5">
+          <i class="fa-solid fa-shield-halved text-red-600 text-lg shrink-0"></i>
+          <span id="lockout-text">تم قفل الدخول مؤقتاً بسبب تكرار المحاولات الخاطئة.</span>
+        </div>
+
+        <!-- تنبيه الخطأ -->
+        <div id="login-error" class="hidden mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs sm:text-sm font-bold flex items-center gap-2">
+          <i class="fa-solid fa-circle-exclamation shrink-0"></i>
+          <span id="login-error-text"></span>
+        </div>
+
+        <!-- نموذج الدخول العادي -->
+        <form id="login-form" onsubmit="handleLoginSubmit(event)" class="space-y-4">
+          <!-- نوع الحساب: خادم فصل أم إشراف عام على كل الفصول -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button type="button" id="mode-class-btn" onclick="setLoginMode('class')" class="p-3 rounded-2xl border-2 border-blue-900 bg-blue-50 text-blue-950 text-right flex items-center gap-3 transition">
+              <i class="fa-solid fa-users-rectangle text-lg text-blue-900 shrink-0"></i>
+              <div>
+                <div class="text-xs sm:text-sm font-extrabold">خادم / مسؤول فصل</div>
+                <div class="text-[11px] text-blue-800/80">اختيار الفصل ثم اسم الخادم</div>
+              </div>
+            </button>
+            <button type="button" id="mode-super-btn" onclick="setLoginMode('supervisor')" class="p-3 rounded-2xl border-2 border-slate-200 bg-slate-50 text-slate-700 hover:border-amber-400 text-right flex items-center gap-3 transition">
+              <i class="fa-solid fa-eye text-lg text-amber-600 shrink-0"></i>
+              <div>
+                <div class="text-xs sm:text-sm font-extrabold">إشراف عام (كل الفصول)</div>
+                <div class="text-[11px] text-slate-500">ت. سارة مجدي / ت. لوچي مدحت (عرض فقط)</div>
+              </div>
+            </button>
+          </div>
+
+          <div id="class-selector-group">
+            <label for="login-class-select" class="block text-xs sm:text-sm font-extrabold text-slate-700 mb-1.5">
+              اسم الفصل
+            </label>
+            <select id="login-class-select" onchange="populateLoginUsers()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-900">
+              <option value="marmina">فصل القديس مارمينا</option>
+              <option value="demiana" selected>فصل القديسة دميانة</option>
+              <option value="kyriakos">فصل القديس كرياكوس</option>
+              <option value="kyrillos">فصل البابا كيرلس</option>
+              <option value="abou_sefein">فصل القديس أبو سيفين</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="login-user-select" class="block text-xs sm:text-sm font-extrabold text-slate-700 mb-1.5">
+              اسم المستخدم
+            </label>
+            <select id="login-user-select" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-900"></select>
+          </div>
+
+          <div>
+            <label for="login-password-input" class="block text-xs sm:text-sm font-extrabold text-slate-700 mb-1.5">
+              الرقم السري
+            </label>
+            <div class="relative">
+              <input id="login-password-input" type="password" required placeholder="أدخل الرقم السري" class="w-full px-3.5 py-2.5 pl-11 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-900" />
+              <button type="button" onclick="togglePasswordVisibility('login-password-input', 'eye-login')" class="absolute inset-y-0 left-3 flex items-center text-slate-500 hover:text-slate-800">
+                <i id="eye-login" class="fa-solid fa-eye"></i>
+              </button>
             </div>
           </div>
-        </div>
-      </div>
 
-      <!-- Bar Visual Breakdown by Group -->
-      <div class="card">
-        <div class="card-title">
-          <span>أشرطة نسب الحضور حسب الفئة</span>
-          <span style="font-size:0.8rem;color:var(--muted);font-weight:600;">مقارنة الفئات</span>
-        </div>
-        <div id="groupBarsContainer"></div>
-      </div>
-    </section>
+          <button type="submit" class="w-full py-3 rounded-2xl bg-gradient-to-l from-blue-900 to-blue-800 hover:from-blue-800 hover:to-blue-700 text-white font-extrabold text-sm sm:text-base shadow-lg transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-right-to-bracket"></i>
+            <span>دخول إلى البرنامج</span>
+          </button>
+        </form>
 
-    <section class="card">
-      <div class="card-title">
-        <span>إضافة مخدوم / خادم جديد</span>
-      </div>
-      <form class="add-form" id="addMemberForm">
-        <input type="text" id="memberName" placeholder="الاسم الثلاثي" required />
-        <select id="memberGroup">
-          <option value="ابتدائي">مرحلة ابتدائي</option>
-          <option value="إعدادي">مرحلة إعدادي</option>
-          <option value="ثانوي وجامعي">ثانوي وجامعي</option>
-          <option value="خدام">خدام</option>
-        </select>
-        <input type="text" id="memberPhone" placeholder="رقم الهاتف (اختياري)" />
-        <button type="submit" class="btn-primary">+ إضافة للقائمة</button>
-      </form>
+        <!-- نموذج اختيار / تغيير الرقم السري للمستخدم -->
+        <form id="setpass-form" onsubmit="handleSetPasswordSubmit(event)" class="hidden space-y-4">
+          <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold leading-relaxed">
+            يمكن لكل مستخدم اختيار رقم سري خاص به وتأكيده هنا، أو تحديثه بعد الدخول من أيقونة المفتاح أعلى الصفحة.
+          </div>
 
-      <div class="toolbar">
-        <div class="toolbar-group">
-          <input type="search" id="searchInput" placeholder="بحث بالاسم أو الهاتف..." />
-          <select id="groupFilter">
-            <option value="ALL">كل الفئات</option>
-            <option value="ابتدائي">مرحلة ابتدائي</option>
-            <option value="إعدادي">مرحلة إعدادي</option>
-            <option value="ثانوي وجامعي">ثانوي وجامعي</option>
-            <option value="خدام">خدام</option>
-          </select>
-          <select id="statusFilter">
-            <option value="ALL">كل الحالات</option>
-            <option value="present">حاضر</option>
-            <option value="excuse">بعذر</option>
-            <option value="absent">غائب</option>
-          </select>
-        </div>
-        <div class="toolbar-group">
-          <button type="button" class="btn-light btn-sm" id="markAllPresentBtn">تحديد الكل حاضر</button>
-          <button type="button" class="btn-light btn-sm" id="exportCsvBtn">تصدير CSV</button>
-        </div>
-      </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="setpass-scope-select" class="block text-xs font-extrabold text-slate-700 mb-1">الفصل / الإشراف</label>
+              <select id="setpass-scope-select" onchange="populateSetPassUsers()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold">
+                <option value="class:marmina">فصل القديس مارمينا</option>
+                <option value="class:demiana" selected>فصل القديسة دميانة</option>
+                <option value="class:kyriakos">فصل القديس كرياكوس</option>
+                <option value="class:kyrillos">فصل البابا كيرلس</option>
+                <option value="class:abou_sefein">فصل القديس أبو سيفين</option>
+                <option value="supervisors">الإشراف العام (كل الفصول)</option>
+              </select>
+            </div>
+            <div>
+              <label for="setpass-user-select" class="block text-xs font-extrabold text-slate-700 mb-1">اسم المستخدم</label>
+              <select id="setpass-user-select" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold"></select>
+            </div>
+          </div>
 
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>الاسم</th>
-              <th>الفئة</th>
-              <th>رقم الهاتف</th>
-              <th>الحالة</th>
-              <th>تسجيل الحضور</th>
-            </tr>
-          </thead>
-          <tbody id="membersTableBody"></tbody>
-        </table>
-      </div>
-    </section>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="setpass-current" class="block text-xs font-extrabold text-slate-700 mb-1">الرقم السري الحالي</label>
+              <input id="setpass-current" type="password" required placeholder="1234" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold" />
+            </div>
+            <div>
+              <label for="setpass-new" class="block text-xs font-extrabold text-slate-700 mb-1">الرقم السري الجديد</label>
+              <input id="setpass-new" type="password" required minlength="4" placeholder="4 أحرف/أرقام فأكثر" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold" />
+            </div>
+            <div>
+              <label for="setpass-confirm" class="block text-xs font-extrabold text-slate-700 mb-1">تأكيد الرقم السري</label>
+              <input id="setpass-confirm" type="password" required minlength="4" placeholder="أعد كتابته" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold" />
+            </div>
+          </div>
 
-    <footer>
-      كنيسة رئيس الملائكة الجليل ميخائيل بالأندلس - عزبة النخل الشرقية • يتم حفظ البيانات تلقائياً على المتصفح
+          <button type="submit" class="w-full py-3 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-sm shadow-md transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-key"></i>
+            <span>حفظ الرقم السري الجديد</span>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <footer class="max-w-3xl w-full mx-auto text-center text-[11px] sm:text-xs text-slate-300/80 pt-4">
+      متتبع حضور مدارس الأحد - أسرة الأنبا أبرام - ثانية ابتدائي • كنيسة رئيس الملائكة الجليل ميخائيل بالأندلس عزبة النخل الشرقية - الجيزة
     </footer>
   </div>
 
-  <script>
-    const STORAGE_KEY = 'archangel_michael_andalus_attendance_v1';
+  <!-- ==================== التطبيق الداخلي بعد تسجيل الدخول ==================== -->
+  <div id="app-shell" class="hidden min-h-screen flex flex-col">
 
-    const DEFAULT_MEMBERS = [
-      { id: 1, name: 'مينا جرجس', group: 'ابتدائي', phone: '01011223344', status: 'present' },
-      { id: 2, name: 'كيرلس هاني', group: 'ابتدائي', phone: '01222334455', status: 'present' },
-      { id: 3, name: 'مارينا عادل', group: 'ابتدائي', phone: '01533445566', status: 'absent' },
-      { id: 4, name: 'يوستينا رامي', group: 'إعدادي', phone: '01044556677', status: 'present' },
-      { id: 5, name: 'أبانوب مجدي', group: 'إعدادي', phone: '01155667788', status: 'excuse' },
-      { id: 6, name: 'ديفيد أشرف', group: 'ثانوي وجامعي', phone: '01266778899', status: 'present' },
-      { id: 7, name: 'فيبي سامح', group: 'ثانوي وجامعي', phone: '01077889900', status: 'absent' },
-      { id: 8, name: 'أ. بيشوي نادر', group: 'خدام', phone: '01288990011', status: 'present' },
-      { id: 9, name: 'أ. مريم فوزي', group: 'خدام', phone: '01099001122', status: 'present' }
-    ];
+    <!-- الشريط العلوي -->
+    <header class="sticky top-0 z-30 bg-gradient-to-l from-blue-950 via-blue-900 to-slate-900 text-white shadow-lg border-b border-amber-400/30 no-print">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <!-- هوية الفصل أو الإشراف العام -->
+        <div class="flex items-center gap-3 min-w-0 flex-1">
+          <img id="header-saint-img" alt="شفيع الفصل" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl object-cover border-2 border-amber-300 shadow shrink-0 bg-blue-950" />
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="header-app-name" class="text-base sm:text-xl font-extrabold text-white">متتبع حضور مدارس الأحد</span>
+              <span id="header-role-badge" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950"></span>
+            </div>
+            <p id="header-subtitle" class="text-xs sm:text-sm text-amber-100/95 truncate mt-0.5">
+              أسرة الأنبا أبرام - ثانية ابتدائي • فصل القديسة دميانة
+            </p>
+          </div>
+        </div>
 
-    const GROUPS = ['ابتدائي', 'إعدادي', 'ثانوي وجامعي', 'خدام'];
+        <!-- أزرار التحكم السريعة -->
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <div class="hidden md:flex items-center gap-2 bg-white/10 px-3 py-1.5 rounded-xl text-xs font-bold border border-white/15">
+            <i class="fa-solid fa-user-check text-amber-300"></i>
+            <span id="header-username"></span>
+          </div>
 
-    let state = loadState();
+          <button type="button" onclick="openInstallModal()" class="px-2.5 sm:px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold flex items-center gap-1.5 shadow transition" title="تثبيت التطبيق على الموبايل">
+            <i class="fa-solid fa-mobile-screen-button"></i>
+            <span class="hidden sm:inline">تثبيت التطبيق</span>
+          </button>
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed.members)) {
-            return {
-              date: parsed.date || new Date().toISOString().slice(0, 10),
-              members: parsed.members
-            };
-          }
-        }
-      } catch (e) {}
-      return {
-        date: new Date().toISOString().slice(0, 10),
-        members: structuredClone(DEFAULT_MEMBERS)
-      };
-    }
+          <button type="button" onclick="openQuickPasswordModal()" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold flex items-center gap-1.5 transition" title="تغيير الرقم السري">
+            <i class="fa-solid fa-key text-amber-300"></i>
+            <span class="hidden lg:inline">الرقم السري</span>
+          </button>
 
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
+          <button type="button" onclick="toggleLanguage()" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold flex items-center gap-1.5 transition" title="تغيير اللغة">
+            <i class="fa-solid fa-language text-amber-300"></i>
+            <span id="header-lang-btn" class="hidden sm:inline">English</span>
+          </button>
 
-    function pct(part, total) {
-      if (!total) return 0;
-      return Math.round((part / total) * 100);
-    }
+          <button type="button" onclick="lockSession()" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-rose-600/90 hover:bg-rose-600 text-xs font-bold flex items-center gap-1.5 transition" title="قفل الشاشة وخروج">
+            <i class="fa-solid fa-lock"></i>
+            <span class="hidden sm:inline">خروج</span>
+          </button>
+        </div>
+      </div>
+    </header>
 
-    function renderStats() {
-      const total = state.members.length;
-      const presentCount = state.members.filter(m => m.status === 'present').length;
-      const excuseCount = state.members.filter(m => m.status === 'excuse').length;
-      const absentCount = state.members.filter(m => m.status === 'absent').length;
+    <!-- المحتوى الرئيسي -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 space-y-5">
 
-      const presentPct = pct(presentCount, total);
-      const excusePct = pct(excuseCount, total);
-      const absentPct = pct(absentCount, total);
+      <!-- بانر معلومات الكنيسة والأسرة والفصل -->
+      <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col md:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5 w-full md:w-auto">
+          <img id="inner-church-img" alt="كنيسة رئيس الملائكة الجليل ميخائيل بالأندلس عزبة النخل الشرقية - الجيزة" class="w-20 h-14 sm:w-24 sm:h-16 rounded-xl object-cover border border-slate-200 shrink-0 bg-slate-100" />
+          <div>
+            <div class="text-xs font-bold text-amber-700">أسرة الأنبا أبرام - ثانية ابتدائي</div>
+            <div id="inner-class-heading" class="text-base sm:text-lg font-extrabold text-slate-900">فصل القديسة دميانة</div>
+            <div class="text-xs text-slate-500">كنيسة رئيس الملائكة الجليل ميخائيل بالأندلس عزبة النخل الشرقية - الجيزة</div>
+          </div>
+        </div>
 
-      document.getElementById('kpiTotal').textContent = total;
-      document.getElementById('kpiPresentCount').textContent = presentCount;
-      document.getElementById('kpiAttendanceRate').textContent = `${presentPct}%`;
+        <!-- تبويبات التنقل (تظهر للمشرفات العامات أو للـ Admin) -->
+        <div id="top-nav-tabs" class="flex flex-wrap items-center gap-2 w-full md:w-auto justify-start md:justify-end">
+          <button type="button" id="nav-class-view-btn" onclick="switchAppTab('class')" class="px-3.5 py-2 rounded-xl bg-blue-900 text-white text-xs sm:text-sm font-extrabold flex items-center gap-2 shadow-sm transition">
+            <i class="fa-solid fa-clipboard-list"></i>
+            <span id="nav-class-label">سجل حضور الفصل</span>
+          </button>
+          <button type="button" id="nav-all-classes-btn" onclick="switchAppTab('all_classes')" class="hidden px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-xs sm:text-sm font-extrabold flex items-center gap-2 transition">
+            <i class="fa-solid fa-layer-group"></i>
+            <span>نسب كل الفصول (عرض فقط)</span>
+          </button>
+          <button type="button" id="nav-admin-btn" onclick="switchAppTab('admin')" class="hidden px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-extrabold flex items-center gap-2 transition">
+            <i class="fa-solid fa-shield-halved text-amber-300"></i>
+            <span>إدارة النظام والنسخ</span>
+          </button>
+        </div>
+      </section>
 
-      const setDonut = (id, value) => {
-        const el = document.getElementById(id);
-        el.style.setProperty('--pct', `${value}%`);
-        el.setAttribute('data-label', `${value}%`);
-      };
+      <!-- ==================== قسم الإشراف العام على كل الفصول (ت. سارة مجدي / ت. لوچي مدحت) ==================== -->
+      <section id="all-classes-section" class="hidden space-y-5">
+        <div class="bg-amber-50 border border-amber-300 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <i class="fa-solid fa-eye text-2xl text-amber-700"></i>
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold text-amber-950">متابعة نسب وحضور جميع فصول الأسرة (وضع العرض فقط)</h2>
+              <p class="text-xs text-amber-900">صلاحية الإشراف العام تتيح الاطلاع على الفصول والنسب والإحصائيات فقط دون تعديل أو إضافة أو حذف.</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="supervisor-friday-select" class="text-xs font-extrabold text-amber-950">تاريخ الجمعة:</label>
+            <select id="supervisor-friday-select" onchange="renderAllClassesOverview()" class="px-3 py-2 rounded-xl border border-amber-300 bg-white text-xs sm:text-sm font-bold text-slate-900"></select>
+          </div>
+        </div>
 
-      setDonut('donutPresent', presentPct);
-      setDonut('donutExcuse', excusePct);
-      setDonut('donutAbsent', absentPct);
+        <!-- كروت الفصول الخمسة -->
+        <div id="all-classes-cards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
 
-      document.getElementById('labelPresentCount').textContent = `${presentCount} فرد (${presentPct}%)`;
-      document.getElementById('labelExcuseCount').textContent = `${excuseCount} فرد (${excusePct}%)`;
-      document.getElementById('labelAbsentCount').textContent = `${absentCount} فرد (${absentPct}%)`;
-
-      document.getElementById('barPresent').style.width = `${presentPct}%`;
-      document.getElementById('barExcuse').style.width = `${excusePct}%`;
-      document.getElementById('barAbsent').style.width = `${absentPct}%`;
-
-      const groupContainer = document.getElementById('groupBarsContainer');
-      groupContainer.innerHTML = GROUPS.map((group, idx) => {
-        const membersInGroup = state.members.filter(m => m.group === group);
-        const gTotal = membersInGroup.length;
-        const gPresent = membersInGroup.filter(m => m.status === 'present').length;
-        const gPct = pct(gPresent, gTotal);
-        const colors = ['#1d4ed8', '#0f766e', '#7c3aed', '#b45309'];
-        const color = colors[idx % colors.length];
-        return `
-          <div class="visual-item">
-            <div class="visual-meta">
-              <div class="visual-heading">
-                <span>${group}</span>
-                <span>${gPresent} / ${gTotal} (${gPct}%)</span>
+        <!-- معاينة جدول أي فصل مختار في وضع القراءة فقط -->
+        <div id="supervisor-class-preview" class="hidden bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-3">
+              <img id="sup-preview-img" alt="" class="w-11 h-11 rounded-xl object-cover border border-amber-300" />
+              <div>
+                <h3 id="sup-preview-title" class="text-base sm:text-lg font-extrabold text-slate-900"></h3>
+                <p class="text-xs text-slate-500">عرض قراءة فقط (بدون إمكانية التعديل أو الإضافة أو الحذف)</p>
               </div>
-              <div class="bar-track">
-                <div class="bar-fill" style="width:${gPct}%;background:${color};"></div>
+            </div>
+            <button type="button" onclick="closeSupervisorPreview()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">
+              إغلاق المعاينة
+            </button>
+          </div>
+          <div class="overflow-x-auto custom-scroll">
+            <table class="w-full text-sm border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 text-xs">
+                  <th class="p-2.5 text-center border-b">مسلسل</th>
+                  <th class="p-2.5 text-start border-b">اسم الطفل</th>
+                  <th class="p-2.5 text-center border-b">حضور الجمعة</th>
+                  <th class="p-2.5 text-center border-b">قداس</th>
+                  <th class="p-2.5 text-center border-b">تسميع الآية</th>
+                  <th class="p-2.5 text-center border-b">نسبة حضور مدارس الأحد</th>
+                </tr>
+              </thead>
+              <tbody id="sup-preview-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== قسم إدارة النظام والنسخ الاحتياطي (Admin) ==================== -->
+      <section id="admin-section" class="hidden space-y-5">
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-900">لوحة إدارة المسؤول (Admin) والحماية</h2>
+              <p class="text-xs text-slate-500">إدارة أرقام الحسابات، صورة الكنيسة، والنسخ الاحتياطية المشفرة لجميع الفصول.</p>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">
+              <i class="fa-solid fa-lock"></i> صلاحية الحذف مقتصرة على Admin فقط
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- رفع صورة كنيسة الملاك ميخائيل بالأندلس عزبة النخل الشرقية - الجيزة -->
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+              <div class="text-sm font-extrabold text-slate-800 flex items-center gap-2">
+                <i class="fa-solid fa-church text-blue-900"></i>
+                <span>تحديث صورة كنيسة رئيس الملائكة الجليل ميخائيل بالأندلس عزبة النخل الشرقية - الجيزة</span>
+              </div>
+              <p class="text-xs text-slate-500">يمكنك رفع صورة فوتوغرافية للكنيسة لتظهر في واجهة الدخول وداخل الفصول.</p>
+              <div class="flex flex-wrap items-center gap-2">
+                <label class="px-3.5 py-2 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold cursor-pointer flex items-center gap-2">
+                  <i class="fa-solid fa-upload"></i>
+                  <span>اختيار صورة الكنيسة</span>
+                  <input type="file" accept="image/*" onchange="handleChurchPhotoUpload(event)" class="hidden" />
+                </label>
+                <button type="button" onclick="resetChurchPhoto()" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-xs font-bold text-slate-700">
+                  استعادة الصورة الافتراضية
+                </button>
+              </div>
+            </div>
+
+            <!-- النسخ الاحتياطي المشفر -->
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+              <div class="text-sm font-extrabold text-slate-800 flex items-center gap-2">
+                <i class="fa-solid fa-file-shield text-amber-600"></i>
+                <span>نسخة احتياطية مشفرة لكافة الفصول والسجلات</span>
+              </div>
+              <p class="text-xs text-slate-500">تصدير ملف نسخ احتياطي محمي ببصمة تحقق أو استعادته في أي وقت.</p>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="exportEncryptedBackup()" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-2">
+                  <i class="fa-solid fa-download"></i>
+                  <span>تصدير نسخة مشفرة</span>
+                </button>
+                <label class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold cursor-pointer flex items-center gap-2">
+                  <i class="fa-solid fa-file-import"></i>
+                  <span>استعادة نسخة مشفرة</span>
+                  <input type="file" accept=".json,.enc,.txt" onchange="importEncryptedBackup(event)" class="hidden" />
+                </label>
               </div>
             </div>
           </div>
-        `;
-      }).join('');
+
+          <!-- جدول المستخدمين وحالة أرقامهم السرية -->
+          <div class="space-y-2 pt-2">
+            <h3 class="text-sm font-extrabold text-slate-800">حسابات الخدام والمشرفات في النظام</h3>
+            <div class="overflow-x-auto custom-scroll border border-slate-200 rounded-2xl">
+              <table class="w-full text-xs sm:text-sm border-collapse">
+                <thead>
+                  <tr class="bg-slate-100 text-slate-700">
+                    <th class="p-2.5 text-center border-b">مسلسل</th>
+                    <th class="p-2.5 text-start border-b">الاسم</th>
+                    <th class="p-2.5 text-start border-b">الفصل / النطاق</th>
+                    <th class="p-2.5 text-center border-b">الدور</th>
+                    <th class="p-2.5 text-center border-b">إعادة ضبط الرقم السري (1234)</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-users-tbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== قسم سجل حضور الفصل ==================== -->
+      <section id="class-workspace-section" class="space-y-5">
+
+        <!-- كروت الإحصائيات والنسب المئوية -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <!-- النسبة المئوية لإجمالي الحضور -->
+          <div class="bg-gradient-to-br from-blue-900 to-blue-950 text-white rounded-2xl p-4 shadow-md">
+            <div class="flex items-center justify-between">
+              <span id="stat-total-pct-label" class="text-xs font-bold text-blue-200">النسبة المئوية لإجمالي الحضور</span>
+              <i class="fa-solid fa-chart-pie text-amber-300 text-lg"></i>
+            </div>
+            <div id="stat-overall-attendance-pct" class="text-3xl font-extrabold mt-2 text-amber-300">0%</div>
+            <div id="stat-overall-sub" class="text-[11px] text-blue-200/90 mt-1">متوسط حضور مدارس الأحد عبر الجمعات</div>
+          </div>
+
+          <!-- حضور الجمعة المختارة -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-500">حضور الجمعة المختارة</span>
+              <i class="fa-solid fa-calendar-check text-emerald-600 text-lg"></i>
+            </div>
+            <div id="stat-selected-friday-count" class="text-3xl font-extrabold mt-2 text-slate-900">0 / 0</div>
+            <div id="stat-selected-friday-pct" class="text-xs font-bold text-emerald-700 mt-1">نسبة اليوم: 0%</div>
+          </div>
+
+          <!-- القداس وتسميع الآية لليوم المختار -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-500">القداس وتسميع الآية (اليوم)</span>
+              <i class="fa-solid fa-book-bible text-amber-600 text-lg"></i>
+            </div>
+            <div class="mt-2 flex items-baseline justify-between gap-2">
+              <div>
+                <span class="text-[11px] text-slate-500 block">القداس</span>
+                <span id="stat-selected-mass" class="text-xl font-extrabold text-blue-900">0</span>
+              </div>
+              <div class="text-end">
+                <span class="text-[11px] text-slate-500 block">تسميع الآية</span>
+                <span id="stat-selected-verse" class="text-xl font-extrabold text-amber-700">0</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- عدد أيام الجمعة المسجلة -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-500">الجمع المحفوظة في الفصل</span>
+              <i class="fa-solid fa-folder-open text-purple-600 text-lg"></i>
+            </div>
+            <div id="stat-saved-fridays" class="text-3xl font-extrabold mt-2 text-slate-900">0</div>
+            <div class="text-[11px] text-slate-500 mt-1">الفترة: سبتمبر 2026 - سبتمبر 2027</div>
+          </div>
+        </div>
+
+        <!-- شريط التحكم: اختيار الجمعة + استيراد PDF/Excel/Word + إضافة طفل + صورة الحضور -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-4 no-print">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <!-- اختيار تاريخ الجمعة -->
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="stepFriday(-1)" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition" title="الجمعة السابقة">
+                <i class="fa-solid fa-chevron-right"></i>
+              </button>
+              <div>
+                <label for="friday-date-select" class="block text-[11px] font-bold text-slate-500">تاريخ يوم الجمعة (سبتمبر 2026 - سبتمبر 2027)</label>
+                <select id="friday-date-select" onchange="onFridayDateChanged()" class="mt-0.5 px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-slate-900 text-xs sm:text-sm font-extrabold focus:outline-none focus:ring-2 focus:ring-blue-900"></select>
+              </div>
+              <button type="button" onclick="stepFriday(1)" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition" title="الجمعة التالية">
+                <i class="fa-solid fa-chevron-left"></i>
+              </button>
+              <span id="unsaved-draft-pill" class="hidden px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-xs font-extrabold">
+                <i class="fa-solid fa-pen"></i> تعديلات غير محفوظة - اضغط حفظ
+              </span>
+            </div>
+
+            <!-- أزرار الإجراءات -->
+            <div class="flex flex-wrap items-center gap-2">
+              <!-- استيراد الأسماء من PDF / Excel / Word -->
+              <label class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 text-xs font-extrabold cursor-pointer flex items-center gap-1.5 transition" title="استيراد أسماء الأطفال من PDF أو Excel أو Word">
+                <i class="fa-solid fa-file-arrow-up"></i>
+                <span>رفع أسماء (PDF / Excel / Word)</span>
+                <input type="file" accept=".pdf,.xlsx,.xls,.csv,.docx,.doc,.txt" onchange="handleRosterFileImport(event)" class="hidden" />
+              </label>
+
+              <!-- إضافة طفل يدوياً -->
+              <button type="button" onclick="openAddChildModal()" class="px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 text-xs font-extrabold flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-user-plus"></i>
+                <span>إضافة طفل</span>
+              </button>
+
+              <!-- رفع صورة حضور اليوم -->
+              <label class="px-3 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-900 border border-purple-200 text-xs font-extrabold cursor-pointer flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-image"></i>
+                <span>صورة حضور اليوم</span>
+                <input type="file" accept="image/*" onchange="handleDayAttendancePhoto(event)" class="hidden" />
+              </label>
+
+              <!-- زر حفظ تسجيل الجمعة -->
+              <button type="button" onclick="saveCurrentFridayAttendance()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold flex items-center gap-2 shadow-md transition">
+                <i class="fa-solid fa-floppy-disk"></i>
+                <span>حفظ</span>
+              </button>
+
+              <!-- زر حذف سجل الجمعة (للـ Admin فقط) -->
+              <button type="button" id="delete-friday-btn" onclick="deleteCurrentFridayRecord()" class="hidden px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold flex items-center gap-1.5 transition" title="حذف سجل هذا اليوم (Admin فقط)">
+                <i class="fa-solid fa-trash-can"></i>
+                <span>حذف اليوم</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- شريط البحث السريع عن اسم طفل -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-100">
+            <div class="relative flex-1 max-w-md">
+              <i class="fa-solid fa-magnifying-glass text-slate-400 absolute top-1/2 -translate-y-1/2 right-3.5 text-xs"></i>
+              <input id="child-search-input" type="text" oninput="renderAttendanceTable()" placeholder="ابحث باسم الطفل..." class="w-full pr-9 pl-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-900" />
+            </div>
+            <div class="flex items-center gap-2 text-xs text-slate-500 font-semibold">
+              <span id="last-editor-info">آخر تحديث: لا يوجد بعد</span>
+            </div>
+          </div>
+
+          <!-- عرض صورة حضور اليوم إن وُجدت -->
+          <div id="day-photo-panel" class="hidden p-3.5 rounded-2xl bg-purple-50/70 border border-purple-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <img id="day-photo-preview" alt="صورة حضور اليوم" class="w-24 h-20 rounded-xl object-cover border border-purple-300 shadow-sm cursor-pointer" onclick="openImageLightbox(this.src, 'صورة حضور اليوم')" />
+              <div>
+                <div class="text-xs sm:text-sm font-extrabold text-purple-950">صورة كشف حضور هذا اليوم</div>
+                <div class="text-xs text-purple-800/80">اضغط على الصورة لتكبيرها ومطابقة الأسماء أثناء التسجيل.</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="openImageLightbox(document.getElementById('day-photo-preview').src, 'صورة حضور اليوم')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-purple-100 text-purple-900 border border-purple-300 text-xs font-bold">
+                تكبير الصورة
+              </button>
+              <button type="button" id="remove-day-photo-btn" onclick="removeDayAttendancePhoto()" class="hidden px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">
+                حذف الصورة
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- جدول تسجيل الحضور -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="overflow-x-auto custom-scroll">
+            <table class="w-full text-xs sm:text-sm border-collapse">
+              <thead>
+                <tr class="bg-slate-900 text-white">
+                  <th class="p-3 text-center font-extrabold w-16 border-l border-slate-700">مسلسل</th>
+                  <th class="p-3 text-start font-extrabold min-w-[170px] border-l border-slate-700">اسم الطفل</th>
+                  <th class="p-3 text-center font-extrabold min-w-[110px] border-l border-slate-700">حضور</th>
+                  <th class="p-3 text-center font-extrabold min-w-[110px] border-l border-slate-700">قداس</th>
+                  <th class="p-3 text-center font-extrabold min-w-[140px] border-l border-slate-700">تسميع الآية علي الجروب</th>
+                  <th class="p-3 text-center font-extrabold min-w-[165px] border-l border-slate-700">نسبة حضور مدارس الأحد</th>
+                  <th class="p-3 text-center font-extrabold min-w-[100px]">تعديل</th>
+                </tr>
+              </thead>
+              <tbody id="attendance-tbody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+
+          <!-- شريط الحفظ السفلي الثابت لسهولة الاستخدام على الموبايل -->
+          <div class="bg-slate-50 border-t border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between gap-3 no-print">
+            <div class="text-xs text-slate-600 font-semibold">
+              اضغط على <span class="text-blue-900 font-extrabold">نسبة حضور مدارس الأحد</span> لأي طفل لمعرفة أيام الجمعة التي حضرها.
+            </div>
+            <button type="button" onclick="saveCurrentFridayAttendance()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow flex items-center gap-2 transition">
+              <i class="fa-solid fa-floppy-disk"></i>
+              <span>حفظ</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==================== النوافذ المنبثقة (Modals) ==================== -->
+
+  <!-- 1. نافذة أيام الجمعة التي حضرها الطفل -->
+  <div id="child-history-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-200 max-h-[88vh] flex flex-col">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+        <div>
+          <span class="text-xs font-extrabold text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full">سجل حضور مدارس الأحد</span>
+          <h3 id="history-child-name" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1"></h3>
+          <p id="history-child-summary" class="text-xs text-slate-600 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeModal('child-history-modal')" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div id="history-fridays-list" class="my-4 overflow-y-auto custom-scroll space-y-2.5 flex-1"></div>
+
+      <button type="button" onclick="closeModal('child-history-modal')" class="w-full py-2.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-sm font-extrabold">
+        إغلاق
+      </button>
+    </div>
+  </div>
+
+  <!-- 2. نافذة تعديل بيانات الطفل وملاحظات اليوم -->
+  <div id="edit-child-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+          <i class="fa-solid fa-pen-to-square text-blue-900"></i>
+          <span>تعديل بيانات الطفل وتسجيل اليوم</span>
+        </h3>
+        <button type="button" onclick="closeModal('edit-child-modal')" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form onsubmit="saveChildEditModal(event)" class="space-y-3.5">
+        <input type="hidden" id="edit-child-id" />
+
+        <div>
+          <label for="edit-child-name-input" class="block text-xs font-extrabold text-slate-700 mb-1">اسم الطفل</label>
+          <input id="edit-child-name-input" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold" />
+        </div>
+
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <div id="edit-modal-friday-label" class="text-xs font-extrabold text-blue-900"></div>
+          <label class="flex items-center gap-2.5 text-sm font-bold text-slate-800 cursor-pointer">
+            <input id="edit-day-attended" type="checkbox" class="w-4 h-4 rounded accent-blue-900" />
+            <span>حضور مدارس الأحد</span>
+          </label>
+          <label class="flex items-center gap-2.5 text-sm font-bold text-slate-800 cursor-pointer">
+            <input id="edit-day-mass" type="checkbox" class="w-4 h-4 rounded accent-blue-900" />
+            <span>حضور القداس</span>
+          </label>
+          <label class="flex items-center gap-2.5 text-sm font-bold text-slate-800 cursor-pointer">
+            <input id="edit-day-verse" type="checkbox" class="w-4 h-4 rounded accent-amber-600" />
+            <span>تسميع الآية علي الجروب</span>
+          </label>
+          <div>
+            <label for="edit-day-note" class="block text-xs font-bold text-slate-600 mb-1">ملاحظة اليوم (اختياري)</label>
+            <input id="edit-day-note" type="text" placeholder="مثال: حافظ الآية ممتاز..." class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button type="button" id="delete-child-modal-btn" onclick="deleteChildFromModal()" class="hidden px-3.5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold flex items-center gap-1.5">
+            <i class="fa-solid fa-trash"></i>
+            <span>حذف الطفل</span>
+          </button>
+          <div class="flex items-center gap-2 mr-auto">
+            <button type="button" onclick="closeModal('edit-child-modal')" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold">
+              إلغاء
+            </button>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-xs font-extrabold">
+              تأكيد التعديل
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. نافذة إضافة طفل جديد -->
+  <div id="add-child-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-lg font-extrabold text-slate-900">إضافة طفل جديد للفصل</h3>
+        <button type="button" onclick="closeModal('add-child-modal')" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form onsubmit="handleAddChildSubmit(event)" class="space-y-4">
+        <div>
+          <label for="new-child-name" class="block text-xs font-extrabold text-slate-700 mb-1">اسم الطفل الثلاثي / الرباعي</label>
+          <input id="new-child-name" type="text" required placeholder="اكتب اسم الطفل..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold" />
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeModal('add-child-modal')" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-extrabold">إلغاء</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-xs font-extrabold">إضافة</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4. نافذة تثبيت التطبيق على الموبايل -->
+  <div id="install-app-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-3">
+          <img id="modal-install-icon" alt="أيقونة التطبيق" class="w-12 h-12 rounded-2xl object-cover border-2 border-amber-400" />
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">متتبع حضور مدارس الأحد</h3>
+            <p class="text-xs text-slate-500">الأيقونة متوافقة مع قديس/قديسة الفصل</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('install-app-modal')" class="p-2 rounded-xl bg-slate-100 text-slate-600">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="space-y-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+        <div class="p-3 rounded-2xl bg-blue-50 border border-blue-200">
+          <div class="font-extrabold text-blue-950 mb-1"><i class="fa-brands fa-android text-emerald-600"></i> على أندرويد (Chrome):</div>
+          <div>افتح قائمة المتصفح (الثلاث نقاط بالأعلى) ثم اضغط <strong>"إضافة إلى الشاشة الرئيسية"</strong> أو <strong>"تثبيت التطبيق"</strong>.</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200">
+          <div class="font-extrabold text-amber-950 mb-1"><i class="fa-brands fa-apple text-slate-800"></i> على آيفون (Safari):</div>
+          <div>اضغط زر <strong>المشاركة</strong> (مربع به سهم للأعلى) ثم اختر <strong>"إضافة إلى الشاشة الرئيسية" (Add to Home Screen)</strong>.</div>
+        </div>
+      </div>
+
+      <button type="button" onclick="closeModal('install-app-modal')" class="w-full py-2.5 rounded-xl bg-blue-900 text-white text-sm font-extrabold">
+        تم الفهم
+      </button>
+    </div>
+  </div>
+
+  <!-- 5. نافذة تغيير الرقم السري السريعة -->
+  <div id="quick-pass-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base sm:text-lg font-extrabold text-slate-900">تغيير الرقم السري لحسابي</h3>
+        <button type="button" onclick="closeModal('quick-pass-modal')" class="p-2 rounded-xl bg-slate-100 text-slate-600">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form onsubmit="handleQuickPasswordChange(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">الرقم السري الحالي</label>
+          <input id="qp-current" type="password" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold" />
+        </div>
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">الرقم السري الجديد</label>
+          <input id="qp-new" type="password" required minlength="4" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold" />
+        </div>
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">تأكيد الرقم السري الجديد</label>
+          <input id="qp-confirm" type="password" required minlength="4" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('quick-pass-modal')" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-extrabold">إلغاء</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold">حفظ التغيير</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 6. نافذة تكبير الصور -->
+  <div id="lightbox-modal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4" onclick="closeModal('lightbox-modal')">
+    <div class="max-w-3xl w-full space-y-2" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between text-white text-sm font-bold">
+        <span id="lightbox-caption"></span>
+        <button type="button" onclick="closeModal('lightbox-modal')" class="px-3 py-1 rounded-lg bg-white/15 hover:bg-white/25">إغلاق</button>
+      </div>
+      <img id="lightbox-img" alt="" class="w-full max-h-[80vh] object-contain rounded-2xl bg-slate-900" />
+    </div>
+  </div>
+
+  <!-- إشعار عائم Toast -->
+  <div id="toast-box" class="fixed bottom-5 inset-x-0 mx-auto w-fit max-w-[92vw] z-[60] hidden">
+    <div id="toast-inner" class="px-4 py-2.5 rounded-2xl shadow-xl text-xs sm:text-sm font-extrabold text-white bg-slate-900 flex items-center gap-2">
+      <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400"></i>
+      <span id="toast-text"></span>
+    </div>
+  </div>
+
+  <script>
+    // ==================== تعريف الفصول والخدام والمشرفات ====================
+    const CLASSES_CONFIG = {
+      marmina: {
+        id: 'marmina',
+        ar: 'فصل القديس مارمينا',
+        en: 'St. Marina Class',
+        saintAr: 'القديس مارمينا',
+        saintEn: 'St. Marina',
+        accent: '#1d4ed8',
+        servants: [
+          { name: 'أ. مينا جمال', role: 'servant' },
+          { name: 'ت. مارينا لوقا', role: 'servant' },
+          { name: 'ت. چورچيت زكريا', role: 'servant' },
+          { name: 'ت. رشا سمير', role: 'servant' },
+          { name: 'ت. ماريان منصور', role: 'servant' }
+        ]
+      },
+      demiana: {
+        id: 'demiana',
+        ar: 'فصل القديسة دميانة',
+        en: 'St. Demiana Class',
+        saintAr: 'القديسة دميانة',
+        saintEn: 'St. Demiana',
+        accent: '#b45309',
+        servants: [
+          { name: 'أ. فادي رفعت', role: 'admin', badgeAr: 'Admin', badgeEn: 'Admin' },
+          { name: 'ت. كريستينا هلال', role: 'servant' },
+          { name: 'ت. ريموندا مجدي', role: 'servant' },
+          { name: 'ت. إلين سهري', role: 'servant' },
+          { name: 'ت. أنچي سمير', role: 'servant' },
+          { name: 'ت. هالة حلمي', role: 'servant' }
+        ]
+      },
+      kyriakos: {
+        id: 'kyriakos',
+        ar: 'فصل القديس كرياكوس',
+        en: 'St. Kyriakos Class',
+        saintAr: 'القديس كرياكوس',
+        saintEn: 'St. Kyriakos',
+        accent: '#047857',
+        servants: [
+          { name: 'ت. بوسي عجايبي', role: 'servant' },
+          { name: 'ت. ايمان عماد', role: 'servant' },
+          { name: 'ت. ايريني أسامة', role: 'servant' },
+          { name: 'ت. سارة ابراهيم', role: 'servant' },
+          { name: 'ت. نورهان ايوب', role: 'servant' }
+        ]
+      },
+      kyrillos: {
+        id: 'kyrillos',
+        ar: 'فصل البابا كيرلس',
+        en: 'Pope Kyrillos Class',
+        saintAr: 'البابا كيرلس',
+        saintEn: 'Pope Kyrillos',
+        accent: '#4338ca',
+        servants: [
+          { name: 'ت. مادونا منصور', role: 'servant' },
+          { name: 'أ. سمير صبري', role: 'servant' },
+          { name: 'ت. مارتينا مجدي', role: 'servant' },
+          { name: 'ت. ميرا ماجد', role: 'servant' },
+          { name: 'ت. ساندي ناجي', role: 'servant' }
+        ]
+      },
+      abou_sefein: {
+        id: 'abou_sefein',
+        ar: 'فصل القديس أبو سيفين',
+        en: 'St. Philopater Mercurius (Abou Sefein) Class',
+        saintAr: 'القديس أبو سيفين',
+        saintEn: 'Abou Sefein',
+        accent: '#be123c',
+        servants: [
+          { name: 'أ. باسم سمير', role: 'servant' },
+          { name: 'ت. استر جمال', role: 'servant' },
+          { name: 'ت. ماريان نعيم', role: 'servant' },
+          { name: 'ت. ناريمان أيوب', role: 'servant' }
+        ]
+      }
+    };
+
+    const GENERAL_SUPERVISORS = [
+      { name: 'ت. سارة مجدي', role: 'supervisor' },
+      { name: 'ت. لوچي مدحت', role: 'supervisor' }
+    ];
+
+    const STORAGE_KEYS = {
+      STATE: 'anba_abram_sunday_school_v1_state',
+      CREDS: 'anba_abram_sunday_school_v1_creds',
+      SECURITY: 'anba_abram_sunday_school_v1_security',
+      CHURCH_IMG: 'anba_abram_sunday_school_v1_church_img',
+      LANG: 'anba_abram_sunday_school_v1_lang'
+    };
+
+    // ==================== توليد صور أيقونات القديسين والكنيسة بدقة ====================
+    function createSaintSvgDataUrl(titleAr, subAr, bg1, bg2, haloColor) {
+      const svg = `
+      <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${bg1}"/>
+            <stop offset="100%" stop-color="${bg2}"/>
+          </linearGradient>
+        </defs>
+        <rect width="256" height="256" rx="44" fill="url(#g)"/>
+        <circle cx="128" cy="102" r="56" fill="none" stroke="${haloColor}" stroke-width="5" stroke-dasharray="8 5" opacity="0.9"/>
+        <circle cx="128" cy="102" r="46" fill="${haloColor}" opacity="0.16"/>
+        <!-- رمز صليب قبطي أعلى الهالة -->
+        <path d="M128 24 v22 M119 33 h18" stroke="#fde68a" stroke-width="4" stroke-linecap="round"/>
+        <!-- ملامح أيقونة مبسطة ووقورة -->
+        <circle cx="128" cy="96" r="22" fill="#fde68a"/>
+        <path d="M92 178 c4-28 20-42 36-42 s32 14 36 42" fill="#f8fafc" opacity="0.92"/>
+        <path d="M128 136 v42 M114 152 h28" stroke="${bg1}" stroke-width="4" stroke-linecap="round"/>
+        <rect x="16" y="192" width="224" height="48" rx="14" fill="#0f172a" fill-opacity="0.72"/>
+        <text x="128" y="213" text-anchor="middle" fill="#fde68a" font-family="Cairo, Arial, sans-serif" font-size="18" font-weight="800">${titleAr}</text>
+        <text x="128" y="232" text-anchor="middle" fill="#e2e8f0" font-family="Cairo, Arial, sans-serif" font-size="12" font-weight="600">${subAr}</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg.trim());
     }
 
-    function statusBadge(status) {
-      if (status === 'present') return '<span class="status-pill pill-present">حاضر</span>';
-      if (status === 'excuse') return '<span class="status-pill pill-excuse">بعذر</span>';
-      return '<span class="status-pill pill-absent">غائب</span>';
+    function createChurchSvgDataUrl() {
+      const svg = `
+      <svg xmlns="http://www.w3.org/2000/svg" width="640" height="320" viewBox="0 0 640 320">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0f172a"/>
+            <stop offset="60%" stop-color="#1e3a8a"/>
+            <stop offset="100%" stop-color="#1d4ed8"/>
+          </linearGradient>
+        </defs>
+        <rect width="640" height="320" fill="url(#sky)"/>
+        <circle cx="530" cy="68" r="34" fill="#fde68a" opacity="0.22"/>
+        <!-- قباب وأبراج الكنيسة -->
+        <rect x="170" y="140" width="300" height="125" rx="6" fill="#f8fafc"/>
+        <path d="M250 140 q70 -85 140 0z" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="3"/>
+        <rect x="314" y="34" width="12" height="24" rx="2" fill="#fbbf24"/>
+        <rect x="308" y="40" width="24" height="6" rx="2" fill="#fbbf24"/>
+        <!-- برجان جانبيان -->
+        <rect x="175" y="96" width="54" height="169" rx="4" fill="#e2e8f0"/>
+        <path d="M175 96 q27 -44 54 0z" fill="#cbd5e1"/>
+        <rect x="411" y="96" width="54" height="169" rx="4" fill="#e2e8f0"/>
+        <path d="M411 96 q27 -44 54 0z" fill="#cbd5e1"/>
+        <!-- بوابات الكنيسة -->
+        <path d="M292 265 v-58 a28 28 0 0 1 56 0 v58z" fill="#1e3a8a"/>
+        <path d="M192 265 v-36 a10 10 0 0 1 20 0 v36z" fill="#334155"/>
+        <path d="M428 265 v-36 a10 10 0 0 1 20 0 v36z" fill="#334155"/>
+        <!-- أرضية -->
+        <rect x="0" y="265" width="640" height="55" fill="#0f172a"/>
+        <rect x="36" y="274" width="568" height="36" rx="10" fill="#1e293b" stroke="#fbbf24" stroke-opacity="0.45"/>
+        <text x="320" y="297" text-anchor="middle" fill="#fde68a" font-family="Cairo, Arial, sans-serif" font-size="16" font-weight="800">
+          كنيسة رئيس الملائكة الجليل ميخائيل بالأندلس عزبة النخل الشرقية - الجيزة
+        </text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg.trim());
     }
 
-    function renderTable() {
-      const query = document.getElementById('searchInput').value.trim().toLowerCase();
-      const groupVal = document.getElementById('groupFilter').value;
-      const statusVal = document.getElementById('statusFilter').value;
+    const SAINT_IMAGES = {
+      anba_abram: createSaintSvgDataUrl('الأنبا أبرام', 'أسرة ثانية ابتدائي', '#1e3a8a', '#0f172a', '#fbbf24'),
+      marmina: createSaintSvgDataUrl('القديس مارمينا', 'فصل ثانية ابتدائي', '#1e40af', '#172554', '#fde68a'),
+      demiana: createSaintSvgDataUrl('القديسة دميانة', 'فصل ثانية ابتدائي', '#92400e', '#451a03', '#fcd34d'),
+      kyriakos: createSaintSvgDataUrl('القديس كرياكوس', 'فصل ثانية ابتدائي', '#065f46', '#022c22', '#6ee7b7'),
+      kyrillos: createSaintSvgDataUrl('البابا كيرلس', 'فصل ثانية ابتدائي', '#3730a3', '#1e1b4b', '#c7d2fe'),
+      abou_sefein: createSaintSvgDataUrl('القديس أبو سيفين', 'فصل ثانية ابتدائي', '#9f1239', '#4c0519', '#fda4af')
+    };
 
-      const filtered = state.members.filter(m => {
-        const matchesQuery = !query ||
-          m.name.toLowerCase().includes(query) ||
-          (m.phone && m.phone.toLowerCase().includes(query));
-        const matchesGroup = groupVal === 'ALL' || m.group === groupVal;
-        const matchesStatus = statusVal === 'ALL' || m.status === statusVal;
-        return matchesQuery && matchesGroup && matchesStatus;
+    const DEFAULT_CHURCH_IMG = createChurchSvgDataUrl();
+
+    // ==================== توليد جميع أيام الجمعة من سبتمبر 2026 إلى سبتمبر 2027 ====================
+    function generateFridaysList() {
+      const fridays = [];
+      const start = new Date(2026, 8, 1);  // 1 سبتمبر 2026
+      const end = new Date(2027, 8, 30);   // 30 سبتمبر 2027
+      const cur = new Date(start.getTime());
+      while (cur.getDay() !== 5) {
+        cur.setDate(cur.getDate() + 1);
+      }
+      while (cur <= end) {
+        const yyyy = cur.getFullYear();
+        const mm = String(cur.getMonth() + 1).padStart(2, '0');
+        const dd = String(cur.getDate()).padStart(2, '0');
+        const iso = `${yyyy}-${mm}-${dd}`;
+        const labelAr = cur.toLocaleDateString('ar-EG', {
+          weekday: 'long',
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric'
+        });
+        fridays.push({ iso, labelAr });
+        cur.setDate(cur.getDate() + 7);
+      }
+      return fridays;
+    }
+
+    const FRIDAYS = generateFridaysList();
+
+    // ==================== التشفير وحالة التطبيق ====================
+    async function sha256Hex(text) {
+      const enc = new TextEncoder().encode(text);
+      const buf = await crypto.subtle.digest('SHA-256', enc);
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function getDefaultState() {
+      const classesData = {};
+      Object.keys(CLASSES_CONFIG).forEach(cid => {
+        classesData[cid] = {
+          children: [],
+          records: {},       // { [fridayIso]: { [childId]: { attended: bool, mass: bool, verse: bool, note: string } } }
+          dayPhotos: {},     // { [fridayIso]: dataUrl }
+          lastUpdatedBy: null,
+          lastUpdatedAt: null
+        };
       });
+      return {
+        selectedFriday: FRIDAYS[0]?.iso || '2026-09-04',
+        classes: classesData
+      };
+    }
 
-      const tbody = document.getElementById('membersTableBody');
-      if (!filtered.length) {
-        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px;">لا توجد نتائج مطابقة</td></tr>';
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.STATE);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        const def = getDefaultState();
+        Object.keys(CLASSES_CONFIG).forEach(cid => {
+          parsed.classes[cid] = Object.assign({ children: [], records: {}, dayPhotos: {}, lastUpdatedBy: null, lastUpdatedAt: null }, parsed.classes?.[cid] || {});
+        });
+        parsed.selectedFriday = FRIDAYS.some(f => f.iso === parsed.selectedFriday) ? parsed.selectedFriday : def.selectedFriday;
+        return parsed;
+      } catch {
+        return getDefaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEYS.STATE, JSON.stringify(appState));
+    }
+
+    function loadCreds() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.CREDS);
+        return raw ? JSON.parse(raw) : {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveCreds(creds) {
+      localStorage.setItem(STORAGE_KEYS.CREDS, JSON.stringify(creds));
+    }
+
+    function loadSecurity() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.SECURITY);
+        return raw ? JSON.parse(raw) : { failedAttempts: 0, lockedUntil: 0 };
+      } catch {
+        return { failedAttempts: 0, lockedUntil: 0 };
+      }
+    }
+
+    function saveSecurity(sec) {
+      localStorage.setItem(STORAGE_KEYS.SECURITY, JSON.stringify(sec));
+    }
+
+    function getChurchPhoto() {
+      return localStorage.getItem(STORAGE_KEYS.CHURCH_IMG) || DEFAULT_CHURCH_IMG;
+    }
+
+    let appState = loadState();
+    let userCreds = loadCreds();
+    let securityState = loadSecurity();
+    let currentUser = null; // { name, role, classId }
+    let loginMode = 'class'; // 'class' | 'supervisor'
+    let draftDayRecords = {}; // مسودة اليوم الحالي قبل الضغط على حفظ
+    let hasUnsavedDraft = false;
+    let currentLang = localStorage.getItem(STORAGE_KEYS.LANG) || 'ar';
+    let sessionTimeoutId = null;
+
+    // ==================== تهيئة الواجهة والأيقونات ====================
+    function initStaticImages() {
+      const churchUrl = getChurchPhoto();
+      document.getElementById('outer-anba-abram-img').src = SAINT_IMAGES.anba_abram;
+      document.getElementById('outer-church-img').src = churchUrl;
+      document.getElementById('inner-church-img').src = churchUrl;
+      document.getElementById('modal-install-icon').src = SAINT_IMAGES.anba_abram;
+    }
+
+    function updateMobileManifestAndIcon(saintKey = 'anba_abram') {
+      const iconUrl = SAINT_IMAGES[saintKey] || SAINT_IMAGES.anba_abram;
+      document.getElementById('dynamic-apple-icon').href = iconUrl;
+      const manifestObj = {
+        name: 'متتبع حضور مدارس الأحد',
+        short_name: 'متتبع حضور مدارس الأحد',
+        start_url: '.',
+        display: 'standalone',
+        background_color: '#1e3a8a',
+        theme_color: '#1e3a8a',
+        icons: [
+          { src: iconUrl, sizes: '192x192', type: 'image/svg+xml' },
+          { src: iconUrl, sizes: '512x512', type: 'image/svg+xml' }
+        ]
+      };
+      const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+      document.getElementById('dynamic-manifest').href = URL.createObjectURL(blob);
+    }
+
+    function applyLanguage() {
+      const htmlEl = document.documentElement;
+      if (currentLang === 'en') {
+        htmlEl.lang = 'en';
+        htmlEl.dir = 'ltr';
+        document.getElementById('login-lang-label').textContent = 'العربية';
+        document.getElementById('header-lang-btn').textContent = 'العربية';
+      } else {
+        htmlEl.lang = 'ar';
+        htmlEl.dir = 'rtl';
+        document.getElementById('login-lang-label').textContent = 'English';
+        document.getElementById('header-lang-btn').textContent = 'English';
+      }
+      localStorage.setItem(STORAGE_KEYS.LANG, currentLang);
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'ar' ? 'en' : 'ar';
+      applyLanguage();
+      if (currentUser) {
+        updateHeaderForUser();
+        renderAttendanceTable();
+      }
+    }
+
+    // ==================== شاشة الدخول والحماية ====================
+    function setLoginMode(mode) {
+      loginMode = mode;
+      const classBtn = document.getElementById('mode-class-btn');
+      const superBtn = document.getElementById('mode-super-btn');
+      const classGroup = document.getElementById('class-selector-group');
+
+      if (mode === 'class') {
+        classBtn.className = 'p-3 rounded-2xl border-2 border-blue-900 bg-blue-50 text-blue-950 text-right flex items-center gap-3 transition';
+        superBtn.className = 'p-3 rounded-2xl border-2 border-slate-200 bg-slate-50 text-slate-700 hover:border-amber-400 text-right flex items-center gap-3 transition';
+        classGroup.classList.remove('hidden');
+      } else {
+        superBtn.className = 'p-3 rounded-2xl border-2 border-amber-600 bg-amber-50 text-amber-950 text-right flex items-center gap-3 transition';
+        classBtn.className = 'p-3 rounded-2xl border-2 border-slate-200 bg-slate-50 text-slate-700 hover:border-blue-400 text-right flex items-center gap-3 transition';
+        classGroup.classList.add('hidden');
+      }
+      populateLoginUsers();
+    }
+
+    function populateLoginUsers() {
+      const userSelect = document.getElementById('login-user-select');
+      userSelect.innerHTML = '';
+      if (loginMode === 'supervisor') {
+        GENERAL_SUPERVISORS.forEach(s => {
+          const opt = document.createElement('option');
+          opt.value = s.name;
+          opt.textContent = `${s.name} (إشراف عام - عرض فقط)`;
+          userSelect.appendChild(opt);
+        });
+      } else {
+        const cid = document.getElementById('login-class-select').value;
+        const cfg = CLASSES_CONFIG[cid];
+        cfg.servants.forEach(s => {
+          const opt = document.createElement('option');
+          opt.value = s.name;
+          opt.textContent = s.role === 'admin' ? `${s.name} (Admin)` : s.name;
+          userSelect.appendChild(opt);
+        });
+      }
+    }
+
+    function switchAuthTab(tab) {
+      const loginForm = document.getElementById('login-form');
+      const setPassForm = document.getElementById('setpass-form');
+      const tLogin = document.getElementById('tab-login-btn');
+      const tSet = document.getElementById('tab-setpass-btn');
+      hideLoginError();
+
+      if (tab === 'login') {
+        loginForm.classList.remove('hidden');
+        setPassForm.classList.add('hidden');
+        tLogin.className = 'px-3 py-1.5 rounded-lg bg-blue-900 text-white transition';
+        tSet.className = 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition';
+      } else {
+        loginForm.classList.add('hidden');
+        setPassForm.classList.remove('hidden');
+        tSet.className = 'px-3 py-1.5 rounded-lg bg-amber-600 text-white transition';
+        tLogin.className = 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition';
+        populateSetPassUsers();
+      }
+    }
+
+    function populateSetPassUsers() {
+      const scope = document.getElementById('setpass-scope-select').value;
+      const sel = document.getElementById('setpass-user-select');
+      sel.innerHTML = '';
+      if (scope === 'supervisors') {
+        GENERAL_SUPERVISORS.forEach(s => {
+          const o = document.createElement('option');
+          o.value = s.name;
+          o.textContent = s.name;
+          sel.appendChild(o);
+        });
+      } else {
+        const cid = scope.replace('class:', '');
+        CLASSES_CONFIG[cid].servants.forEach(s => {
+          const o = document.createElement('option');
+          o.value = s.name;
+          o.textContent = s.name;
+          sel.appendChild(o);
+        });
+      }
+    }
+
+    function showLoginError(msg) {
+      const box = document.getElementById('login-error');
+      document.getElementById('login-error-text').textContent = msg;
+      box.classList.remove('hidden');
+    }
+
+    function hideLoginError() {
+      document.getElementById('login-error').classList.add('hidden');
+    }
+
+    function checkLockoutStatus() {
+      const now = Date.now();
+      const banner = document.getElementById('lockout-banner');
+      if (securityState.lockedUntil && now < securityState.lockedUntil) {
+        const secs = Math.ceil((securityState.lockedUntil - now) / 1000);
+        banner.classList.remove('hidden');
+        document.getElementById('lockout-text').textContent = `تم قفل الدخول مؤقتاً لأسباب أمنية. يرجى الانتظار ${secs} ثانية.`;
+        return true;
+      }
+      banner.classList.add('hidden');
+      return false;
+    }
+
+    function getUserKey(scopeKey, userName) {
+      return `${scopeKey}::${userName}`;
+    }
+
+    async function verifyPassword(key, plainPass) {
+      const storedHash = userCreds[key];
+      const inputHash = await sha256Hex(plainPass);
+      if (storedHash) {
+        return storedHash === inputHash;
+      }
+      // الرقم السري الافتراضي الأولي لأول مرة هو 1234
+      const defaultHash = await sha256Hex('1234');
+      return inputHash === defaultHash;
+    }
+
+    async function handleLoginSubmit(e) {
+      e.preventDefault();
+      hideLoginError();
+      if (checkLockoutStatus()) return;
+
+      const pass = document.getElementById('login-password-input').value;
+      const userName = document.getElementById('login-user-select').value;
+      const scopeKey = loginMode === 'supervisor' ? 'supervisors' : `class:${document.getElementById('login-class-select').value}`;
+      const key = getUserKey(scopeKey, userName);
+
+      const ok = await verifyPassword(key, pass);
+      if (!ok) {
+        securityState.failedAttempts = (securityState.failedAttempts || 0) + 1;
+        if (securityState.failedAttempts >= 5) {
+          securityState.lockedUntil = Date.now() + 60000;
+          securityState.failedAttempts = 0;
+        }
+        saveSecurity(securityState);
+        checkLockoutStatus();
+        showLoginError('الرقم السري غير صحيح. (الرقم السري الافتراضي لأول مرة هو 1234)');
         return;
       }
 
-      tbody.innerHTML = filtered.map((m, i) => `
-        <tr>
-          <td>${i + 1}</td>
-          <td style="font-weight:700;">${escapeHtml(m.name)}</td>
-          <td>${escapeHtml(m.group)}</td>
-          <td>${escapeHtml(m.phone || '—')}</td>
-          <td>${statusBadge(m.status)}</td>
-          <td>
-            <div class="actions-cell">
-              <button type="button" class="btn-sm btn-present ${m.status === 'present' ? 'active' : ''}" onclick="setStatus(${m.id}, 'present')">حاضر</button>
-              <button type="button" class="btn-sm btn-excuse ${m.status === 'excuse' ? 'active' : ''}" onclick="setStatus(${m.id}, 'excuse')">بعذر</button>
-              <button type="button" class="btn-sm btn-absent ${m.status === 'absent' ? 'active' : ''}" onclick="setStatus(${m.id}, 'absent')">غائب</button>
-              <button type="button" class="btn-sm btn-delete" title="حذف" onclick="deleteMember(${m.id})">✕</button>
-            </div>
+      securityState.failedAttempts = 0;
+      securityState.lockedUntil = 0;
+      saveSecurity(securityState);
+
+      if (loginMode === 'supervisor') {
+        currentUser = { name: userName, role: 'supervisor', classId: null };
+      } else {
+        const cid = document.getElementById('login-class-select').value;
+        const member = CLASSES_CONFIG[cid].servants.find(s => s.name === userName);
+        currentUser = { name: userName, role: member?.role || 'servant', classId: cid };
+      }
+
+      document.getElementById('login-password-input').value = '';
+      enterApp();
+    }
+
+    async function handleSetPasswordSubmit(e) {
+      e.preventDefault();
+      hideLoginError();
+      const scope = document.getElementById('setpass-scope-select').value;
+      const userName = document.getElementById('setpass-user-select').value;
+      const curPass = document.getElementById('setpass-current').value;
+      const newPass = document.getElementById('setpass-new').value;
+      const confPass = document.getElementById('setpass-confirm').value;
+
+      if (newPass !== confPass) {
+        showLoginError('الرقم السري الجديد غير متطابق مع التأكيد.');
+        return;
+      }
+      if (newPass.length < 4) {
+        showLoginError('يجب أن يتكون الرقم السري من 4 أحرف أو أرقام على الأقل.');
+        return;
+      }
+
+      const key = getUserKey(scope, userName);
+      const validCur = await verifyPassword(key, curPass);
+      if (!validCur) {
+        showLoginError('الرقم السري الحالي غير صحيح.');
+        return;
+      }
+
+      userCreds[key] = await sha256Hex(newPass);
+      saveCreds(userCreds);
+      document.getElementById('setpass-current').value = '';
+      document.getElementById('setpass-new').value = '';
+      document.getElementById('setpass-confirm').value = '';
+      switchAuthTab('login');
+      showToast('تم حفظ الرقم السري الجديد بنجاح. يمكنك تسجيل الدخول الآن.');
+    }
+
+    async function handleQuickPasswordChange(e) {
+      e.preventDefault();
+      if (!currentUser) return;
+      const curPass = document.getElementById('qp-current').value;
+      const newPass = document.getElementById('qp-new').value;
+      const confPass = document.getElementById('qp-confirm').value;
+
+      if (newPass !== confPass) {
+        showToast('الرقم السري الجديد غير متطابق.', 'error');
+        return;
+      }
+      const scope = currentUser.role === 'supervisor' ? 'supervisors' : `class:${currentUser.classId}`;
+      const key = getUserKey(scope, currentUser.name);
+      if (!(await verifyPassword(key, curPass))) {
+        showToast('الرقم السري الحالي غير صحيح.', 'error');
+        return;
+      }
+
+      userCreds[key] = await sha256Hex(newPass);
+      saveCreds(userCreds);
+      document.getElementById('qp-current').value = '';
+      document.getElementById('qp-new').value = '';
+      document.getElementById('qp-confirm').value = '';
+      closeModal('quick-pass-modal');
+      showToast('تم تحديث الرقم السري بنجاح.');
+    }
+
+    function openQuickPasswordModal() {
+      document.getElementById('quick-pass-modal').classList.remove('hidden');
+    }
+
+    // ==================== الدخول للتطبيق وإدارة الجلسة ====================
+    function enterApp() {
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+
+      updateHeaderForUser();
+      populateFridayDropdowns();
+
+      const allClassesBtn = document.getElementById('nav-all-classes-btn');
+      const adminBtn = document.getElementById('nav-admin-btn');
+      const classViewBtn = document.getElementById('nav-class-view-btn');
+
+      allClassesBtn.classList.add('hidden');
+      adminBtn.classList.add('hidden');
+
+      if (currentUser.role === 'supervisor') {
+        allClassesBtn.classList.remove('hidden');
+        switchAppTab('all_classes');
+      } else {
+        if (currentUser.role === 'admin') {
+          allClassesBtn.classList.remove('hidden');
+          adminBtn.classList.remove('hidden');
+          document.getElementById('delete-friday-btn').classList.remove('hidden');
+          document.getElementById('remove-day-photo-btn').classList.remove('hidden');
+        } else {
+          document.getElementById('delete-friday-btn').classList.add('hidden');
+          document.getElementById('remove-day-photo-btn').classList.add('hidden');
+        }
+        classViewBtn.classList.remove('hidden');
+        switchAppTab('class');
+      }
+
+      resetSessionTimer();
+    }
+
+    function updateHeaderForUser() {
+      const badgeEl = document.getElementById('header-role-badge');
+      const subEl = document.getElementById('header-subtitle');
+      const saintImgEl = document.getElementById('header-saint-img');
+      const innerClassHeading = document.getElementById('inner-class-heading');
+
+      document.getElementById('header-username').textContent = currentUser.name;
+
+      if (currentUser.role === 'supervisor') {
+        badgeEl.textContent = 'إشراف عام (عرض فقط)';
+        subEl.textContent = 'أسرة الأنبا أبرام - ثانية ابتدائي • متابعة جميع الفصول';
+        innerClassHeading.textContent = 'الإشراف العام على جميع الفصول';
+        saintImgEl.src = SAINT_IMAGES.anba_abram;
+        document.getElementById('modal-install-icon').src = SAINT_IMAGES.anba_abram;
+        updateMobileManifestAndIcon('anba_abram');
+      } else {
+        const cfg = CLASSES_CONFIG[currentUser.classId];
+        badgeEl.textContent = currentUser.role === 'admin' ? 'Admin' : 'خادم فصل';
+        subEl.textContent = `أسرة الأنبا أبرام - ثانية ابتدائي • ${cfg.ar}`;
+        innerClassHeading.textContent = cfg.ar;
+        saintImgEl.src = SAINT_IMAGES[currentUser.classId] || SAINT_IMAGES.anba_abram;
+        document.getElementById('modal-install-icon').src = SAINT_IMAGES[currentUser.classId] || SAINT_IMAGES.anba_abram;
+        updateMobileManifestAndIcon(currentUser.classId);
+      }
+    }
+
+    function switchAppTab(tab) {
+      const classSec = document.getElementById('class-workspace-section');
+      const allSec = document.getElementById('all-classes-section');
+      const adminSec = document.getElementById('admin-section');
+
+      classSec.classList.add('hidden');
+      allSec.classList.add('hidden');
+      adminSec.classList.add('hidden');
+
+      if (tab === 'class' && currentUser.role !== 'supervisor') {
+        classSec.classList.remove('hidden');
+        loadDraftForSelectedFriday();
+        renderAllClassStatsAndTable();
+      } else if (tab === 'all_classes') {
+        allSec.classList.remove('hidden');
+        renderAllClassesOverview();
+      } else if (tab === 'admin' && currentUser.role === 'admin') {
+        adminSec.classList.remove('hidden');
+        renderAdminUsersTable();
+      }
+    }
+
+    function lockSession() {
+      if (sessionTimeoutId) clearTimeout(sessionTimeoutId);
+      currentUser = null;
+      hasUnsavedDraft = false;
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+    }
+
+    function resetSessionTimer() {
+      if (sessionTimeoutId) clearTimeout(sessionTimeoutId);
+      // قفل تلقائي بعد 20 دقيقة من عدم النشاط
+      sessionTimeoutId = setTimeout(() => {
+        if (currentUser) {
+          lockSession();
+          showToast('تم قفل الجلسة تلقائياً لعدم النشاط.', 'warn');
+        }
+      }, 20 * 60 * 1000);
+    }
+
+    ['click', 'keydown', 'touchstart'].forEach(ev => {
+      document.addEventListener(ev, () => {
+        if (currentUser) resetSessionTimer();
+      }, { passive: true });
+    });
+
+    // ==================== إدارة الجمع والتسجيل والحفظ ====================
+    function populateFridayDropdowns() {
+      const mainSel = document.getElementById('friday-date-select');
+      const supSel = document.getElementById('supervisor-friday-select');
+      mainSel.innerHTML = '';
+      supSel.innerHTML = '';
+
+      FRIDAYS.forEach((f, idx) => {
+        const label = `${idx + 1} - ${f.labelAr} (${f.iso})`;
+        const o1 = document.createElement('option');
+        o1.value = f.iso;
+        o1.textContent = label;
+        if (f.iso === appState.selectedFriday) o1.selected = true;
+        mainSel.appendChild(o1);
+
+        const o2 = document.createElement('option');
+        o2.value = f.iso;
+        o2.textContent = label;
+        if (f.iso === appState.selectedFriday) o2.selected = true;
+        supSel.appendChild(o2);
+      });
+    }
+
+    function stepFriday(delta) {
+      const idx = FRIDAYS.findIndex(f => f.iso === appState.selectedFriday);
+      const nextIdx = Math.max(0, Math.min(FRIDAYS.length - 1, idx + delta));
+      appState.selectedFriday = FRIDAYS[nextIdx].iso;
+      document.getElementById('friday-date-select').value = appState.selectedFriday;
+      onFridayDateChanged();
+    }
+
+    function onFridayDateChanged() {
+      appState.selectedFriday = document.getElementById('friday-date-select').value;
+      saveState();
+      loadDraftForSelectedFriday();
+      renderAllClassStatsAndTable();
+    }
+
+    function loadDraftForSelectedFriday() {
+      if (!currentUser || currentUser.role === 'supervisor') return;
+      const cData = appState.classes[currentUser.classId];
+      const savedDay = cData.records[appState.selectedFriday] || {};
+      draftDayRecords = {};
+      cData.children.forEach(ch => {
+        const rec = savedDay[ch.id] || {};
+        draftDayRecords[ch.id] = {
+          attended: Boolean(rec.attended),
+          mass: Boolean(rec.mass),
+          verse: Boolean(rec.verse),
+          note: rec.note || ''
+        };
+      });
+      hasUnsavedDraft = false;
+      updateUnsavedPill();
+      renderDayPhotoPanel();
+      updateLastEditorLabel();
+    }
+
+    function markDraftDirty() {
+      hasUnsavedDraft = true;
+      updateUnsavedPill();
+    }
+
+    function updateUnsavedPill() {
+      const pill = document.getElementById('unsaved-draft-pill');
+      if (hasUnsavedDraft) {
+        pill.classList.remove('hidden');
+      } else {
+        pill.classList.add('hidden');
+      }
+    }
+
+    function toggleChildCheck(childId, field, checked) {
+      if (!draftDayRecords[childId]) {
+        draftDayRecords[childId] = { attended: false, mass: false, verse: false, note: '' };
+      }
+      draftDayRecords[childId][field] = checked;
+      markDraftDirty();
+      renderStatsCards();
+    }
+
+    function saveCurrentFridayAttendance() {
+      if (!currentUser || currentUser.role === 'supervisor') return;
+      const cid = currentUser.classId;
+      const cData = appState.classes[cid];
+      if (!cData.records[appState.selectedFriday]) {
+        cData.records[appState.selectedFriday] = {};
+      }
+      cData.children.forEach(ch => {
+        const d = draftDayRecords[ch.id] || { attended: false, mass: false, verse: false, note: '' };
+        cData.records[appState.selectedFriday][ch.id] = {
+          attended: Boolean(d.attended),
+          mass: Boolean(d.mass),
+          verse: Boolean(d.verse),
+          note: d.note || ''
+        };
+      });
+      cData.lastUpdatedBy = currentUser.name;
+      cData.lastUpdatedAt = new Date().toLocaleString('ar-EG');
+      saveState();
+      hasUnsavedDraft = false;
+      updateUnsavedPill();
+      updateLastEditorLabel();
+      renderAllClassStatsAndTable();
+      showToast('تم حفظ تسجيل يوم الجمعة بنجاح.');
+    }
+
+    function deleteCurrentFridayRecord() {
+      if (!currentUser || currentUser.role !== 'admin') {
+        showToast('صلاحية الحذف متاحة للـ Admin فقط.', 'error');
+        return;
+      }
+      const cid = currentUser.classId;
+      const fLabel = FRIDAYS.find(f => f.iso === appState.selectedFriday)?.labelAr || appState.selectedFriday;
+      if (!confirm(`هل أنت متأكد من حذف سجل يوم الجمعة: ${fLabel}؟`)) return;
+
+      delete appState.classes[cid].records[appState.selectedFriday];
+      saveState();
+      loadDraftForSelectedFriday();
+      renderAllClassStatsAndTable();
+      showToast('تم حذف سجل الجمعة.');
+    }
+
+    function updateLastEditorLabel() {
+      const cData = appState.classes[currentUser.classId];
+      const el = document.getElementById('last-editor-info');
+      if (cData.lastUpdatedBy) {
+        el.textContent = `آخر حفظ بواسطة: ${cData.lastUpdatedBy} (${cData.lastUpdatedAt || ''})`;
+      } else {
+        el.textContent = 'لم يتم حفظ بيانات لهذا الفصل بعد';
+      }
+    }
+
+    // ==================== حساب النسب المئوية وعرض الجدول ====================
+    function computeChildAttendanceStats(classId, childId) {
+      const cData = appState.classes[classId];
+      const recordedDates = Object.keys(cData.records || {});
+      let attendedFridays = [];
+      let massCount = 0;
+      let verseCount = 0;
+
+      recordedDates.forEach(iso => {
+        const rec = cData.records[iso]?.[childId];
+        if (rec) {
+          if (rec.attended) {
+            const fObj = FRIDAYS.find(f => f.iso === iso);
+            attendedFridays.push({
+              iso,
+              labelAr: fObj ? fObj.labelAr : iso,
+              mass: Boolean(rec.mass),
+              verse: Boolean(rec.verse),
+              note: rec.note || ''
+            });
+          }
+          if (rec.mass) massCount++;
+          if (rec.verse) verseCount++;
+        }
+      });
+
+      attendedFridays.sort((a, b) => a.iso.localeCompare(b.iso));
+      const totalSessions = recordedDates.length;
+      const pct = totalSessions > 0 ? Math.round((attendedFridays.length / totalSessions) * 100) : 0;
+
+      return {
+        attendedCount: attendedFridays.length,
+        totalSessions,
+        pct,
+        massCount,
+        verseCount,
+        attendedFridays
+      };
+    }
+
+    function computeClassOverallStats(classId) {
+      const cData = appState.classes[classId];
+      const children = cData.children || [];
+      const recordedDates = Object.keys(cData.records || {});
+
+      let overallPct = 0;
+      if (children.length > 0 && recordedDates.length > 0) {
+        const sumPct = children.reduce((acc, ch) => acc + computeChildAttendanceStats(classId, ch.id).pct, 0);
+        overallPct = Math.round(sumPct / children.length);
+      }
+
+      const dayRec = cData.records[appState.selectedFriday] || {};
+      let dayAttended = 0;
+      let dayMass = 0;
+      let dayVerse = 0;
+      children.forEach(ch => {
+        const r = dayRec[ch.id];
+        if (r?.attended) dayAttended++;
+        if (r?.mass) dayMass++;
+        if (r?.verse) dayVerse++;
+      });
+      const dayPct = children.length > 0 ? Math.round((dayAttended / children.length) * 100) : 0;
+
+      return {
+        childrenCount: children.length,
+        savedFridaysCount: recordedDates.length,
+        overallPct,
+        dayAttended,
+        dayPct,
+        dayMass,
+        dayVerse
+      };
+    }
+
+    function renderStatsCards() {
+      if (!currentUser || currentUser.role === 'supervisor') return;
+      const cid = currentUser.classId;
+      const cData = appState.classes[cid];
+      const children = cData.children || [];
+      const recordedDates = Object.keys(cData.records || {});
+
+      let overallPct = 0;
+      if (children.length > 0 && recordedDates.length > 0) {
+        const totalChildPct = children.reduce((s, ch) => s + computeChildAttendanceStats(cid, ch.id).pct, 0);
+        overallPct = Math.round(totalChildPct / children.length);
+      }
+
+      let dayAttended = 0;
+      let dayMass = 0;
+      let dayVerse = 0;
+      children.forEach(ch => {
+        const d = draftDayRecords[ch.id] || {};
+        if (d.attended) dayAttended++;
+        if (d.mass) dayMass++;
+        if (d.verse) dayVerse++;
+      });
+      const dayPct = children.length > 0 ? Math.round((dayAttended / children.length) * 100) : 0;
+
+      document.getElementById('stat-overall-attendance-pct').textContent = `${overallPct}%`;
+      document.getElementById('stat-overall-sub').textContent = `إجمالي ${children.length} طفل عبر ${recordedDates.length} جمعة محفوظة`;
+      document.getElementById('stat-selected-friday-count').textContent = `${dayAttended} / ${children.length}`;
+      document.getElementById('stat-selected-friday-pct').textContent = `نسبة اليوم: ${dayPct}%`;
+      document.getElementById('stat-selected-mass').textContent = String(dayMass);
+      document.getElementById('stat-selected-verse').textContent = String(dayVerse);
+      document.getElementById('stat-saved-fridays').textContent = String(recordedDates.length);
+    }
+
+    function renderAttendanceTable() {
+      if (!currentUser || currentUser.role === 'supervisor') return;
+      const cid = currentUser.classId;
+      const cData = appState.classes[cid];
+      const query = (document.getElementById('child-search-input').value || '').trim().toLowerCase();
+      const tbody = document.getElementById('attendance-tbody');
+      tbody.innerHTML = '';
+
+      const filtered = (cData.children || []).filter(ch => ch.name.toLowerCase().includes(query));
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="p-8 text-center text-slate-500">
+              <div class="text-sm font-extrabold text-slate-700 mb-1">لا توجد أسماء أطفال مسجلة بعد في هذا الفصل</div>
+              <div class="text-xs">يمكنك رفع ملف (PDF أو Excel أو Word) من زر "رفع أسماء" أو الضغط على "إضافة طفل".</div>
+            </td>
+          </tr>`;
+        return;
+      }
+
+      filtered.forEach((child, idx) => {
+        const d = draftDayRecords[child.id] || { attended: false, mass: false, verse: false, note: '' };
+        const st = computeChildAttendanceStats(cid, child.id);
+
+        const tr = document.createElement('tr');
+        tr.className = d.attended ? 'bg-emerald-50/40 hover:bg-emerald-50/80 transition' : 'hover:bg-slate-50 transition';
+
+        tr.innerHTML = `
+          <td class="p-3 text-center font-extrabold text-slate-600 border-l border-slate-100">${idx + 1}</td>
+          <td class="p-3 font-extrabold text-slate-900 border-l border-slate-100">
+            <div>${escapeHtml(child.name)}</div>
+            ${d.note ? `<div class="text-[11px] text-amber-700 font-semibold mt-0.5"><i class="fa-solid fa-note-sticky"></i> ${escapeHtml(d.note)}</div>` : ''}
           </td>
-        </tr>
-      `).join('');
+          <td class="p-3 text-center border-l border-slate-100">
+            <input type="checkbox" ${d.attended ? 'checked' : ''} onchange="toggleChildCheck('${child.id}', 'attended', this.checked)" class="w-5 h-5 rounded cursor-pointer accent-emerald-600" />
+          </td>
+          <td class="p-3 text-center border-l border-slate-100">
+            <input type="checkbox" ${d.mass ? 'checked' : ''} onchange="toggleChildCheck('${child.id}', 'mass', this.checked)" class="w-5 h-5 rounded cursor-pointer accent-blue-900" />
+          </td>
+          <td class="p-3 text-center border-l border-slate-100">
+            <input type="checkbox" ${d.verse ? 'checked' : ''} onchange="toggleChildCheck('${child.id}', 'verse', this.checked)" class="w-5 h-5 rounded cursor-pointer accent-amber-600" />
+          </td>
+          <td class="p-3 text-center border-l border-slate-100">
+            <button type="button" onclick="openChildHistoryModal('${child.id}')" class="inline-flex flex-col items-center justify-center px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-950 transition group" title="اضغط لعرض أيام الجمعة التي حضرها">
+              <span class="text-sm font-extrabold text-blue-900 group-hover:underline">${st.pct}%</span>
+              <span class="text-[10px] font-bold text-slate-600">(${st.attendedCount}/${st.totalSessions}) عرض الأيام</span>
+            </button>
+          </td>
+          <td class="p-3 text-center">
+            <button type="button" onclick="openEditChildModal('${child.id}')" class="px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-extrabold inline-flex items-center gap-1 transition" title="تعديل">
+              <i class="fa-solid fa-pen"></i>
+              <span>تعديل</span>
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderAllClassStatsAndTable() {
+      renderStatsCards();
+      renderAttendanceTable();
+    }
+
+    // ==================== نافذة أيام الجمعة التي حضرها الطفل ====================
+    function openChildHistoryModal(childId) {
+      const cid = currentUser.role === 'supervisor' ? activeSupervisorPreviewClass : currentUser.classId;
+      if (!cid) return;
+      const cData = appState.classes[cid];
+      const child = cData.children.find(c => c.id === childId);
+      if (!child) return;
+
+      const st = computeChildAttendanceStats(cid, childId);
+      document.getElementById('history-child-name').textContent = child.name;
+      document.getElementById('history-child-summary').textContent =
+        `نسبة حضور مدارس الأحد: ${st.pct}% • حضر ${st.attendedCount} جمعة من أصل ${st.totalSessions} جمعة مسجلة`;
+
+      const listEl = document.getElementById('history-fridays-list');
+      listEl.innerHTML = '';
+
+      if (st.attendedFridays.length === 0) {
+        listEl.innerHTML = `<div class="p-6 text-center text-sm text-slate-500 bg-slate-50 rounded-2xl">لم يتم تسجيل حضور أي يوم جمعة لهذا الطفل حتى الآن.</div>`;
+      } else {
+        st.attendedFridays.forEach((item, i) => {
+          const row = document.createElement('div');
+          row.className = 'p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200 flex items-center justify-between gap-2';
+          row.innerHTML = `
+            <div>
+              <div class="text-xs sm:text-sm font-extrabold text-emerald-950">${i + 1}. ${item.labelAr}</div>
+              <div class="text-[11px] text-slate-600 mt-0.5">التاريخ: ${item.iso}${item.note ? ` • ملاحظة: ${escapeHtml(item.note)}` : ''}</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${item.mass ? '<span class="px-2 py-0.5 rounded-full bg-blue-900 text-white text-[10px] font-bold">قداس</span>' : ''}
+              ${item.verse ? '<span class="px-2 py-0.5 rounded-full bg-amber-600 text-white text-[10px] font-bold">تسميع الآية</span>' : ''}
+            </div>
+          `;
+          listEl.appendChild(row);
+        });
+      }
+
+      document.getElementById('child-history-modal').classList.remove('hidden');
+    }
+
+    // ==================== إضافة وتعديل وحذف الأطفال ====================
+    function openAddChildModal() {
+      document.getElementById('new-child-name').value = '';
+      document.getElementById('add-child-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('new-child-name').focus(), 50);
+    }
+
+    function handleAddChildSubmit(e) {
+      e.preventDefault();
+      if (!currentUser || currentUser.role === 'supervisor') return;
+      const name = document.getElementById('new-child-name').value.trim();
+      if (!name) return;
+
+      addChildrenToCurrentClass([name]);
+      closeModal('add-child-modal');
+      showToast(`تمت إضافة "${name}" بنجاح.`);
+    }
+
+    function addChildrenToCurrentClass(namesArray) {
+      const cid = currentUser.classId;
+      const cData = appState.classes[cid];
+      const existingSet = new Set((cData.children || []).map(c => c.name.trim()));
+      let addedCount = 0;
+
+      namesArray.forEach(rawName => {
+        const clean = String(rawName || '').trim();
+        if (clean && !existingSet.has(clean)) {
+          const newId = 'ch_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+          cData.children.push({ id: newId, name: clean });
+          draftDayRecords[newId] = { attended: false, mass: false, verse: false, note: '' };
+          existingSet.add(clean);
+          addedCount++;
+        }
+      });
+
+      if (addedCount > 0) {
+        cData.lastUpdatedBy = currentUser.name;
+        cData.lastUpdatedAt = new Date().toLocaleString('ar-EG');
+        saveState();
+        renderAllClassStatsAndTable();
+      }
+      return addedCount;
+    }
+
+    function openEditChildModal(childId) {
+      if (!currentUser || currentUser.role === 'supervisor') return;
+      const cid = currentUser.classId;
+      const child = appState.classes[cid].children.find(c => c.id === childId);
+      if (!child) return;
+
+      const d = draftDayRecords[childId] || { attended: false, mass: false, verse: false, note: '' };
+      document.getElementById('edit-child-id').value = childId;
+      document.getElementById('edit-child-name-input').value = child.name;
+      const fObj = FRIDAYS.find(f => f.iso === appState.selectedFriday);
+      document.getElementById('edit-modal-friday-label').textContent = `بيانات يوم: ${fObj ? fObj.labelAr : appState.selectedFriday}`;
+      document.getElementById('edit-day-attended').checked = Boolean(d.attended);
+      document.getElementById('edit-day-mass').checked = Boolean(d.mass);
+      document.getElementById('edit-day-verse').checked = Boolean(d.verse);
+      document.getElementById('edit-day-note').value = d.note || '';
+
+      // زر حذف الطفل يظهر للـ Admin فقط
+      const delBtn = document.getElementById('delete-child-modal-btn');
+      if (currentUser.role === 'admin') {
+        delBtn.classList.remove('hidden');
+      } else {
+        delBtn.classList.add('hidden');
+      }
+
+      document.getElementById('edit-child-modal').classList.remove('hidden');
+    }
+
+    function saveChildEditModal(e) {
+      e.preventDefault();
+      if (!currentUser || currentUser.role === 'supervisor') return;
+      const cid = currentUser.classId;
+      const childId = document.getElementById('edit-child-id').value;
+      const newName = document.getElementById('edit-child-name-input').value.trim();
+      const child = appState.classes[cid].children.find(c => c.id === childId);
+      if (!child || !newName) return;
+
+      child.name = newName;
+      draftDayRecords[childId] = {
+        attended: document.getElementById('edit-day-attended').checked,
+        mass: document.getElementById('edit-day-mass').checked,
+        verse: document.getElementById('edit-day-verse').checked,
+        note: document.getElementById('edit-day-note').value.trim()
+      };
+
+      saveState();
+      markDraftDirty();
+      closeModal('edit-child-modal');
+      renderAllClassStatsAndTable();
+      showToast('تم تحديث بيانات الطفل.');
+    }
+
+    function deleteChildFromModal() {
+      if (!currentUser || currentUser.role !== 'admin') {
+        showToast('الحذف مسموح للـ Admin فقط.', 'error');
+        return;
+      }
+      const cid = currentUser.classId;
+      const childId = document.getElementById('edit-child-id').value;
+      const child = appState.classes[cid].children.find(c => c.id === childId);
+      if (!child) return;
+
+      if (!confirm(`هل أنت متأكد من حذف الطفل "${child.name}" نهائياً من الفصل؟`)) return;
+
+      appState.classes[cid].children = appState.classes[cid].children.filter(c => c.id !== childId);
+      delete draftDayRecords[childId];
+      Object.keys(appState.classes[cid].records || {}).forEach(iso => {
+        if (appState.classes[cid].records[iso]) {
+          delete appState.classes[cid].records[iso][childId];
+        }
+      });
+
+      saveState();
+      closeModal('edit-child-modal');
+      renderAllClassStatsAndTable();
+      showToast('تم حذف الطفل من الفصل.');
+    }
+
+    // ==================== استيراد الأسماء من PDF / Excel / Word ====================
+    async function handleRosterFileImport(event) {
+      const file = event.target.files?.[0];
+      event.target.value = '';
+      if (!file || !currentUser || currentUser.role === 'supervisor') return;
+
+      const ext = file.name.split('.').pop().toLowerCase();
+      try {
+        let extractedText = '';
+        let names = [];
+
+        if (ext === 'pdf') {
+          if (window.pdfjsLib) {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+            const arrayBuffer = await file.arrayBuffer();
+            const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+            for (let p = 1; p <= pdf.numPages; p++) {
+              const page = await pdf.getPage(p);
+              const content = await page.getTextContent();
+              extractedText += content.items.map(it => it.str).join('\n') + '\n';
+            }
+            names = parseNamesFromRawText(extractedText);
+          }
+        } else if (ext === 'xlsx' || ext === 'xls' || ext === 'csv') {
+          const buf = await file.arrayBuffer();
+          const wb = XLSX.read(buf, { type: 'array' });
+          const firstSheet = wb.Sheets[wb.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
+          rows.forEach(r => {
+            if (Array.isArray(r)) {
+              r.forEach(cell => {
+                const s = String(cell || '').trim();
+                if (s && isLikelyChildName(s)) names.push(s);
+              });
+            }
+          });
+        } else if (ext === 'docx' || ext === 'doc') {
+          const buf = await file.arrayBuffer();
+          const res = await mammoth.extractRawText({ arrayBuffer: buf });
+          names = parseNamesFromRawText(res.value || '');
+        } else {
+          extractedText = await file.text();
+          names = parseNamesFromRawText(extractedText);
+        }
+
+        if (names.length === 0) {
+          const manual = prompt('لم يتم استخراج أسماء تلقائياً من الملف (قد يكون ملف PDF مصوراً). اكتب الأسماء مفصولة بفاصلة أو سطر جديد:');
+          if (manual) {
+            names = parseNamesFromRawText(manual);
+          }
+        }
+
+        if (names.length > 0) {
+          const added = addChildrenToCurrentClass(names);
+          showToast(`تم استيراد ${added} اسم جديد بنجاح من الملف.`);
+        } else {
+          showToast('لم يتم العثور على أسماء صالحة للإضافة.', 'warn');
+        }
+      } catch (err) {
+        console.error(err);
+        showToast('حدث خطأ أثناء قراءة الملف. يمكنك إضافة الأسماء يدوياً.', 'error');
+      }
+    }
+
+    function parseNamesFromRawText(raw) {
+      return raw
+        .split(/\r?\n|,|;/)
+        .map(line => line.replace(/^[\d\-\.\)\s]+/, '').trim())
+        .filter(line => line.length >= 2 && isLikelyChildName(line));
+    }
+
+    function isLikelyChildName(str) {
+      const lower = str.toLowerCase();
+      if (['مسلسل', 'الاسم', 'اسم الطفل', 'حضور', 'قداس', 'تسميع', 'ملاحظات', 'name', 'total'].includes(lower)) {
+        return false;
+      }
+      return !/^\d+$/.test(str);
+    }
+
+    // ==================== صور الحضور اليومية وصورة الكنيسة ====================
+    function handleDayAttendancePhoto(event) {
+      const file = event.target.files?.[0];
+      event.target.value = '';
+      if (!file || !currentUser || currentUser.role === 'supervisor') return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        appState.classes[currentUser.classId].dayPhotos[appState.selectedFriday] = reader.result;
+        saveState();
+        renderDayPhotoPanel();
+        showToast('تم إرفاق صورة حضور اليوم.');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderDayPhotoPanel() {
+      if (!currentUser || currentUser.role === 'supervisor') return;
+      const photoData = appState.classes[currentUser.classId].dayPhotos?.[appState.selectedFriday];
+      const panel = document.getElementById('day-photo-panel');
+      if (photoData) {
+        document.getElementById('day-photo-preview').src = photoData;
+        panel.classList.remove('hidden');
+      } else {
+        panel.classList.add('hidden');
+      }
+    }
+
+    function removeDayAttendancePhoto() {
+      if (!currentUser || currentUser.role !== 'admin') {
+        showToast('حذف صورة الحضور متاح للـ Admin فقط.', 'error');
+        return;
+      }
+      delete appState.classes[currentUser.classId].dayPhotos[appState.selectedFriday];
+      saveState();
+      renderDayPhotoPanel();
+      showToast('تم حذف صورة حضور اليوم.');
+    }
+
+    function handleChurchPhotoUpload(event) {
+      const file = event.target.files?.[0];
+      event.target.value = '';
+      if (!file || currentUser?.role !== 'admin') return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        localStorage.setItem(STORAGE_KEYS.CHURCH_IMG, reader.result);
+        initStaticImages();
+        showToast('تم تحديث صورة كنيسة رئيس الملائكة الجليل ميخائيل بالأندلس عزبة النخل الشرقية - الجيزة.');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetChurchPhoto() {
+      if (currentUser?.role !== 'admin') return;
+      localStorage.removeItem(STORAGE_KEYS.CHURCH_IMG);
+      initStaticImages();
+      showToast('تمت استعادة الصورة الافتراضية للكنيسة.');
+    }
+
+    // ==================== عرض نسب كل الفصول (للمشرفات العامات والـ Admin) ====================
+    let activeSupervisorPreviewClass = null;
+
+    function renderAllClassesOverview() {
+      const supFriday = document.getElementById('supervisor-friday-select').value || appState.selectedFriday;
+      appState.selectedFriday = supFriday;
+
+      const cardsContainer = document.getElementById('all-classes-cards');
+      cardsContainer.innerHTML = '';
+
+      Object.keys(CLASSES_CONFIG).forEach(cid => {
+        const cfg = CLASSES_CONFIG[cid];
+        const st = computeClassOverallStats(cid);
+
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col justify-between gap-3';
+        card.innerHTML = `
+          <div class="flex items-center gap-3">
+            <img src="${SAINT_IMAGES[cid]}" alt="${cfg.ar}" class="w-14 h-14 rounded-2xl object-cover border-2 border-amber-300 shrink-0" />
+            <div class="min-w-0 flex-1">
+              <h3 class="text-base font-extrabold text-slate-900 truncate">${cfg.ar}</h3>
+              <p class="text-xs text-slate-500">عدد الأطفال: ${st.childrenCount} • الجمع المسجلة: ${st.savedFridaysCount}</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 bg-slate-50 p-2.5 rounded-xl text-center">
+            <div>
+              <div class="text-[10px] font-bold text-slate-500">النسبة العامة</div>
+              <div class="text-base font-extrabold text-blue-900">${st.overallPct}%</div>
+            </div>
+            <div>
+              <div class="text-[10px] font-bold text-slate-500">حضور الجمعة</div>
+              <div class="text-base font-extrabold text-emerald-700">${st.dayAttended}/${st.childrenCount} (${st.dayPct}%)</div>
+            </div>
+            <div>
+              <div class="text-[10px] font-bold text-slate-500">قداس / آية</div>
+              <div class="text-sm font-extrabold text-amber-700">${st.dayMass} / ${st.dayVerse}</div>
+            </div>
+          </div>
+
+          <button type="button" onclick="openSupervisorClassPreview('${cid}')" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-blue-900 hover:text-white text-slate-800 text-xs font-extrabold transition flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-eye"></i>
+            <span>عرض تفاصيل الفصل (قراءة فقط)</span>
+          </button>
+        `;
+        cardsContainer.appendChild(card);
+      });
+    }
+
+    function openSupervisorClassPreview(cid) {
+      activeSupervisorPreviewClass = cid;
+      const cfg = CLASSES_CONFIG[cid];
+      const cData = appState.classes[cid];
+      const dayRec = cData.records[appState.selectedFriday] || {};
+
+      document.getElementById('supervisor-class-preview').classList.remove('hidden');
+      document.getElementById('sup-preview-img').src = SAINT_IMAGES[cid];
+      document.getElementById('sup-preview-title').textContent = `${cfg.ar} — الجمعة: ${appState.selectedFriday}`;
+
+      const tbody = document.getElementById('sup-preview-tbody');
+      tbody.innerHTML = '';
+
+      if (!cData.children.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="p-5 text-center text-slate-500 text-xs">لا توجد أسماء أطفال مسجلة في هذا الفصل بعد.</td></tr>`;
+        return;
+      }
+
+      cData.children.forEach((ch, idx) => {
+        const r = dayRec[ch.id] || {};
+        const st = computeChildAttendanceStats(cid, ch.id);
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="p-2.5 text-center font-bold text-slate-600">${idx + 1}</td>
+          <td class="p-2.5 font-extrabold text-slate-900">${escapeHtml(ch.name)}</td>
+          <td class="p-2.5 text-center">${r.attended ? '<span class="text-emerald-700 font-extrabold"><i class="fa-solid fa-check"></i> حاضر</span>' : '<span class="text-slate-400">-</span>'}</td>
+          <td class="p-2.5 text-center">${r.mass ? '<span class="text-blue-900 font-extrabold"><i class="fa-solid fa-check"></i></span>' : '<span class="text-slate-400">-</span>'}</td>
+          <td class="p-2.5 text-center">${r.verse ? '<span class="text-amber-700 font-extrabold"><i class="fa-solid fa-check"></i></span>' : '<span class="text-slate-400">-</span>'}</td>
+          <td class="p-2.5 text-center font-extrabold text-blue-900">${st.pct}% (${st.attendedCount}/${st.totalSessions})</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function closeSupervisorPreview() {
+      activeSupervisorPreviewClass = null;
+      document.getElementById('supervisor-class-preview').classList.add('hidden');
+    }
+
+    // ==================== لوحة Admin والنسخ الاحتياطي المشفر ====================
+    function renderAdminUsersTable() {
+      const tbody = document.getElementById('admin-users-tbody');
+      tbody.innerHTML = '';
+      let serial = 1;
+
+      Object.keys(CLASSES_CONFIG).forEach(cid => {
+        const cfg = CLASSES_CONFIG[cid];
+        cfg.servants.forEach(s => {
+          const key = getUserKey(`class:${cid}`, s.name);
+          const hasCustom = Boolean(userCreds[key]);
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td class="p-2.5 text-center font-bold">${serial++}</td>
+            <td class="p-2.5 font-extrabold text-slate-900">${escapeHtml(s.name)}</td>
+            <td class="p-2.5 text-slate-700">${cfg.ar}</td>
+            <td class="p-2.5 text-center">${s.role === 'admin' ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold">Admin</span>' : 'خادم فصل'}</td>
+            <td class="p-2.5 text-center">
+              <button type="button" onclick="resetUserPasswordToDefault('${key}', '${escapeAttr(s.name)}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">
+                ${hasCustom ? 'إعادة إلى 1234' : 'افتراضي (1234)'}
+              </button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      });
+
+      GENERAL_SUPERVISORS.forEach(s => {
+        const key = getUserKey('supervisors', s.name);
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="p-2.5 text-center font-bold">${serial++}</td>
+          <td class="p-2.5 font-extrabold text-slate-900">${escapeHtml(s.name)}</td>
+          <td class="p-2.5 text-amber-800 font-bold">إشراف عام (كل الفصول)</td>
+          <td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-900 text-xs font-extrabold">عرض فقط</span></td>
+          <td class="p-2.5 text-center">
+            <button type="button" onclick="resetUserPasswordToDefault('${key}', '${escapeAttr(s.name)}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">
+              إعادة إلى 1234
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function resetUserPasswordToDefault(key, name) {
+      if (currentUser?.role !== 'admin') return;
+      delete userCreds[key];
+      saveCreds(userCreds);
+      renderAdminUsersTable();
+      showToast(`تمت إعادة الرقم السري لـ ${name} إلى 1234.`);
+    }
+
+    async function exportEncryptedBackup() {
+      if (currentUser?.role !== 'admin') return;
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        family: 'أسرة الأنبا أبرام - ثانية ابتدائي',
+        church: 'كنيسة رئيس الملائكة الجليل ميخائيل بالأندلس عزبة النخل الشرقية - الجيزة',
+        state: appState,
+        creds: userCreds
+      };
+      const rawJson = JSON.stringify(payload);
+      const checksum = await sha256Hex(rawJson + '::ANBA_ABRAM_SECURE_SALT_2026');
+      const wrapped = { format: 'ANBA_ABRAM_ENC_V1', checksum, data: btoa(unescape(encodeURIComponent(rawJson))) };
+
+      const blob = new Blob([JSON.stringify(wrapped, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `anba-abram-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('تم تصدير النسخة الاحتياطية المشفرة بنجاح.');
+    }
+
+    async function importEncryptedBackup(event) {
+      const file = event.target.files?.[0];
+      event.target.value = '';
+      if (!file || currentUser?.role !== 'admin') return;
+
+      try {
+        const text = await file.text();
+        const wrapped = JSON.parse(text);
+        if (wrapped.format !== 'ANBA_ABRAM_ENC_V1' || !wrapped.data || !wrapped.checksum) {
+          showToast('ملف النسخة الاحتياطية غير صالح.', 'error');
+          return;
+        }
+        const rawJson = decodeURIComponent(escape(atob(wrapped.data)));
+        const expectedChecksum = await sha256Hex(rawJson + '::ANBA_ABRAM_SECURE_SALT_2026');
+        if (expectedChecksum !== wrapped.checksum) {
+          showToast('فشل التحقق الأمني: تم العبث بملف النسخة الاحتياطية.', 'error');
+          return;
+        }
+
+        const parsed = JSON.parse(rawJson);
+        appState = parsed.state || getDefaultState();
+        userCreds = parsed.creds || {};
+        saveState();
+        saveCreds(userCreds);
+        populateFridayDropdowns();
+        loadDraftForSelectedFriday();
+        renderAllClassStatsAndTable();
+        renderAdminUsersTable();
+        showToast('تمت استعادة النسخة الاحتياطية المشفرة بنجاح.');
+      } catch {
+        showToast('تعذر قراءة ملف النسخة الاحتياطية.', 'error');
+      }
+    }
+
+    // ==================== أدوات مساعدة للنوافذ والتنبيهات ====================
+    function openInstallModal() {
+      document.getElementById('install-app-modal').classList.remove('hidden');
+    }
+
+    function openImageLightbox(src, caption) {
+      document.getElementById('lightbox-img').src = src;
+      document.getElementById('lightbox-caption').textContent = caption || '';
+      document.getElementById('lightbox-modal').classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    let toastTimer = null;
+    function showToast(msg, type = 'success') {
+      const box = document.getElementById('toast-box');
+      const inner = document.getElementById('toast-inner');
+      const icon = document.getElementById('toast-icon');
+      document.getElementById('toast-text').textContent = msg;
+
+      inner.className = 'px-4 py-2.5 rounded-2xl shadow-xl text-xs sm:text-sm font-extrabold text-white flex items-center gap-2 ' +
+        (type === 'error' ? 'bg-rose-700' : type === 'warn' ? 'bg-amber-700' : 'bg-slate-900');
+      icon.className = 'fa-solid ' +
+        (type === 'error' ? 'fa-circle-xmark text-rose-200' : type === 'warn' ? 'fa-triangle-exclamation text-amber-200' : 'fa-circle-check text-emerald-400');
+
+      box.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add('hidden'), 3200);
     }
 
     function escapeHtml(str) {
-      return String(str)
+      return String(str || '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
     }
 
-    window.setStatus = function(id, status) {
-      const target = state.members.find(m => m.id === id);
-      if (!target) return;
-      target.status = status;
-      saveState();
-      renderAll();
-    };
-
-    window.deleteMember = function(id) {
-      state.members = state.members.filter(m => m.id !== id);
-      saveState();
-      renderAll();
-    };
-
-    function renderAll() {
-      renderStats();
-      renderTable();
+    function escapeAttr(str) {
+      return String(str || '').replace(/'/g, "\\'");
     }
 
-    const dateInput = document.getElementById('meetingDate');
-    dateInput.value = state.date;
-    dateInput.addEventListener('change', () => {
-      state.date = dateInput.value;
-      saveState();
-    });
+    function togglePasswordVisibility(inputId, iconId) {
+      const inp = document.getElementById(inputId);
+      const ic = document.getElementById(iconId);
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        ic.className = 'fa-solid fa-eye-slash';
+      } else {
+        inp.type = 'password';
+        ic.className = 'fa-solid fa-eye';
+      }
+    }
 
-    document.getElementById('addMemberForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const nameInput = document.getElementById('memberName');
-      const groupInput = document.getElementById('memberGroup');
-      const phoneInput = document.getElementById('memberPhone');
-
-      const name = nameInput.value.trim();
-      if (!name) return;
-
-      const nextId = state.members.reduce((max, item) => Math.max(max, item.id), 0) + 1;
-      state.members.unshift({
-        id: nextId,
-        name,
-        group: groupInput.value,
-        phone: phoneInput.value.trim(),
-        status: 'present'
-      });
-
-      nameInput.value = '';
-      phoneInput.value = '';
-      saveState();
-      renderAll();
-    });
-
-    ['searchInput', 'groupFilter', 'statusFilter'].forEach(id => {
-      document.getElementById(id).addEventListener('input', renderTable);
-      document.getElementById(id).addEventListener('change', renderTable);
-    });
-
-    document.getElementById('markAllPresentBtn').addEventListener('click', () => {
-      state.members.forEach(m => { m.status = 'present'; });
-      saveState();
-      renderAll();
-    });
-
-    document.getElementById('resetSampleBtn').addEventListener('click', () => {
-      state = {
-        date: new Date().toISOString().slice(0, 10),
-        members: structuredClone(DEFAULT_MEMBERS)
-      };
-      dateInput.value = state.date;
-      saveState();
-      renderAll();
-    });
-
-    document.getElementById('exportCsvBtn').addEventListener('click', () => {
-      const statusMap = { present: 'حاضر', excuse: 'بعذر', absent: 'غائب' };
-      const rows = [
-        ['التاريخ', 'الاسم', 'الفئة', 'رقم الهاتف', 'الحالة'],
-        ...state.members.map(m => [state.date, m.name, m.group, m.phone || '', statusMap[m.status] || m.status])
-      ];
-      const csv = '﻿' + rows.map(r => r.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('
-');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `attendance-${state.date}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-    });
-
-    renderAll();
+    // ==================== بدء التشغيل ====================
+    initStaticImages();
+    applyLanguage();
+    populateLoginUsers();
+    updateMobileManifestAndIcon('anba_abram');
+    checkLockoutStatus();
   </script>
 </body>
 </html>
