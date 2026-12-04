@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>متابعة الحضور - كنيسة رئيس الملائكة الجليل ميخائيل بالأندلس - عزبة النخل الشرقية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f3f5f9;
+      --card: #ffffff;
+      --ink: #111827;
+      --muted: #6b7280;
+      --primary: #1e3a8a;
+      --accent: #0d9488;
+      --accent-bg: #ccfbf1;
+      --danger: #e11d48;
+      --danger-bg: #ffe4e6;
+      --border: #e5e7eb;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      padding: 18px 12px 40px;
+    }
+
+    .wrap {
+      max-width: 1020px;
+      margin: 0 auto;
+    }
+
+    .top-banner {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .church-name {
+      font-size: clamp(1.2rem, 2.8vw, 1.75rem);
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    input, select, button {
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.9rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .btn-main {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+
+    .rate-card {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .circle-rate {
+      --p: 0%;
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: conic-gradient(var(--accent) var(--p), #e5e7eb 0);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .circle-rate::after {
+      content: attr(data-pct);
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: var(--primary);
+    }
+
+    .stat-num {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.2;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .add-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+
+    .table-box {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 620px;
+    }
+
+    th, td {
+      padding: 11px 10px;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 800;
+      background: #f9fafb;
+    }
+
+    .ind-bar-wrap {
+      width: 96px;
+      height: 8px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .ind-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+    }
+
+    .status-tag {
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: inline-block;
+    }
+
+    .tag-present {
+      background: var(--accent-bg);
+      color: var(--accent);
+    }
+
+    .tag-absent {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .btn-toggle {
+      padding: 5px 11px;
+      font-size: 0.82rem;
+    }
+
+    .btn-toggle.is-present {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .btn-toggle.is-absent {
+      background: var(--danger);
+      color: #fff;
+      border-color: var(--danger);
+    }
+
+    .btn-del {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 4px 8px;
+    }
+
+    .btn-del:hover {
+      color: var(--danger);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top-banner">
+      <div>
+        <h1 class="church-name">كنيسة رئيس الملائكة الجليل ميخائيل بالأندلس - عزبة النخل الشرقية</h1>
+      </div>
+      <div class="controls">
+        <input type="date" id="sessionDate" />
+        <button type="button" id="resetBtn">إعادة ضبط</button>
+      </div>
+    </div>
+
+    <div class="summary-grid">
+      <div class="card rate-card">
+        <div class="circle-rate" id="dayCircle" data-pct="0%" style="--p:0%;"></div>
+        <div>
+          <div class="stat-label">معدل الحضور العام لليوم</div>
+          <div class="stat-num" id="dayRateText">0%</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="stat-label">حاضر اليوم</div>
+        <div class="stat-num" id="presentCount" style="color: var(--accent);">0</div>
+      </div>
+
+      <div class="card">
+        <div class="stat-label">إجمالي المخدومين</div>
+        <div class="stat-num" id="totalCount">0</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <form class="add-row" id="addForm">
+        <input type="text" id="nameInput" placeholder="الاسم" required />
+        <select id="classInput">
+          <option value="ابتدائي">ابتدائي</option>
+          <option value="إعدادي">إعدادي</option>
+          <option value="ثانوي">ثانوي</option>
+          <option value="شباب">شباب</option>
+        </select>
+        <input type="text" id="phoneInput" placeholder="رقم التليفون" />
+        <button type="submit" class="btn-main">إضافة</button>
+      </form>
+
+      <div class="filter-row">
+        <input type="search" id="searchBox" placeholder="بحث..." />
+        <select id="classFilter">
+          <option value="ALL">كل الفصول</option>
+          <option value="ابتدائي">ابتدائي</option>
+          <option value="إعدادي">إعدادي</option>
+          <option value="ثانوي">ثانوي</option>
+          <option value="شباب">شباب</option>
+        </select>
+      </div>
+
+      <div class="table-box">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>الاسم</th>
+              <th>الفصل</th>
+              <th>التليفون</th>
+              <th>نسبة حضور الفرد</th>
+              <th>الحالة</th>
+              <th>تسجيل</th>
+            </tr>
+          </thead>
+          <tbody id="rowsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'michael_andalus_simple_attendance_v2';
+
+    const INITIAL_PEOPLE = [
+      { id: 1, name: 'مينا جرجس', group: 'ابتدائي', phone: '01011112222', attended: 4, totalSessions: 4, presentToday: true },
+      { id: 2, name: 'كيرلس هاني', group: 'ابتدائي', phone: '01222223333', attended: 3, totalSessions: 4, presentToday: true },
+      { id: 3, name: 'مارينا عادل', group: 'إعدادي', phone: '01533334444', attended: 2, totalSessions: 4, presentToday: false },
+      { id: 4, name: 'يوستينا رامي', group: 'إعدادي', phone: '01044445555', attended: 4, totalSessions: 4, presentToday: true },
+      { id: 5, name: 'ديفيد أشرف', group: 'ثانوي', phone: '01255556666', attended: 3, totalSessions: 4, presentToday: true },
+      { id: 6, name: 'فيبي سامح', group: 'شباب', phone: '01066667777', attended: 1, totalSessions: 4, presentToday: false }
+    ];
+
+    let appState = loadData();
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.people)) {
+            return {
+              date: parsed.date || new Date().toISOString().slice(0, 10),
+              people: parsed.people
+            };
+          }
+        }
+      } catch (err) {}
+      return {
+        date: new Date().toISOString().slice(0, 10),
+        people: structuredClone(INITIAL_PEOPLE)
+      };
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+    }
+
+    function individualRate(person) {
+      if (!person.totalSessions) return 0;
+      return Math.round((person.attended / person.totalSessions) * 100);
+    }
+
+    function updateSummary() {
+      const total = appState.people.length;
+      const present = appState.people.filter(p => p.presentToday).length;
+      const dayPct = total ? Math.round((present / total) * 100) : 0;
+
+      document.getElementById('totalCount').textContent = total;
+      document.getElementById('presentCount').textContent = present;
+      document.getElementById('dayRateText').textContent = `${dayPct}%`;
+
+      const circle = document.getElementById('dayCircle');
+      circle.style.setProperty('--p', `${dayPct}%`);
+      circle.setAttribute('data-pct', `${dayPct}%`);
+    }
+
+    function renderRows() {
+      const q = document.getElementById('searchBox').value.trim().toLowerCase();
+      const cls = document.getElementById('classFilter').value;
+
+      const list = appState.people.filter(p => {
+        const matchText = !q ||
+          p.name.toLowerCase().includes(q) ||
+          (p.phone && p.phone.toLowerCase().includes(q));
+        const matchClass = cls === 'ALL' || p.group === cls;
+        return matchText && matchClass;
+      });
+
+      const tbody = document.getElementById('rowsBody');
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px;">لا توجد بيانات</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = list.map((p, idx) => {
+        const rate = individualRate(p);
+        return `
+          <tr>
+            <td>${idx + 1}</td>
+            <td style="font-weight:700;">${esc(p.name)}</td>
+            <td>${esc(p.group)}</td>
+            <td>${esc(p.phone || '—')}</td>
+            <td>
+              <span style="font-weight:700;">${rate}%</span>
+              <div class="ind-bar-wrap">
+                <div class="ind-bar-fill" style="width:${rate}%;"></div>
+              </div>
+            </td>
+            <td>
+              <span class="status-tag ${p.presentToday ? 'tag-present' : 'tag-absent'}">
+                ${p.presentToday ? 'حاضر' : 'غائب'}
+              </span>
+            </td>
+            <td>
+              <button type="button" class="btn-toggle ${p.presentToday ? 'is-present' : 'is-absent'}" onclick="toggleAttendance(${p.id})">
+                ${p.presentToday ? 'حاضر' : 'غائب'}
+              </button>
+              <button type="button" class="btn-del" onclick="removePerson(${p.id})" title="حذف">✕</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function esc(s) {
+      return String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    window.toggleAttendance = function(id) {
+      const person = appState.people.find(p => p.id === id);
+      if (!person) return;
+      if (!person.presentToday) {
+        person.presentToday = true;
+        person.totalSessions += 1;
+        person.attended += 1;
+      } else {
+        person.presentToday = false;
+        if (person.attended > 0) {
+          person.attended -= 1;
+        }
+      }
+      saveData();
+      render();
+    };
+
+    window.removePerson = function(id) {
+      appState.people = appState.people.filter(p => p.id !== id);
+      saveData();
+      render();
+    };
+
+    function render() {
+      updateSummary();
+      renderRows();
+    }
+
+    const dateEl = document.getElementById('sessionDate');
+    dateEl.value = appState.date;
+    dateEl.addEventListener('change', () => {
+      appState.date = dateEl.value;
+      saveData();
+    });
+
+    document.getElementById('addForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nameEl = document.getElementById('nameInput');
+      const classEl = document.getElementById('classInput');
+      const phoneEl = document.getElementById('phoneInput');
+      const name = nameEl.value.trim();
+      if (!name) return;
+
+      const nextId = appState.people.reduce((m, x) => Math.max(m, x.id), 0) + 1;
+      appState.people.unshift({
+        id: nextId,
+        name,
+        group: classEl.value,
+        phone: phoneEl.value.trim(),
+        attended: 1,
+        totalSessions: 1,
+        presentToday: true
+      });
+
+      nameEl.value = '';
+      phoneEl.value = '';
+      saveData();
+      render();
+    });
+
+    document.getElementById('searchBox').addEventListener('input', renderRows);
+    document.getElementById('classFilter').addEventListener('change', renderRows);
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      appState = {
+        date: new Date().toISOString().slice(0, 10),
+        people: structuredClone(INITIAL_PEOPLE)
+      };
+      dateEl.value = appState.date;
+      saveData();
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
