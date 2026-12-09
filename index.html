@@ -1971,7 +1971,8 @@
         return;
       }
     } else {
-      rawText.split(/?
+      rawText.split(/
+?
 /).forEach((line, idx) => {
         const clean = line.split(/[,;	|]/)[0]?.trim();
         if (clean && clean !== "الاسم" && clean.toLowerCase() !== "name") {
