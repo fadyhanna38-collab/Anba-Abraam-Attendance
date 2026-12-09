@@ -959,7 +959,8 @@
         return;
       }
     } else {
-      const lines = text.split(/?
+      const lines = text.split(/
+?
 /).map((l) => l.trim()).filter(Boolean);
       lines.forEach((line) => {
         const parts = line.split(/[,;	|]/).map((p) => p.trim());
